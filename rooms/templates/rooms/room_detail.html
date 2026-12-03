@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">{{ room.name }} {% if not room.is_active %}<span class="badge text-bg-secondary">Désactivée</span>{% endif %}</h1>
+<p class="text-muted">{{ room.get_room_type_display }} · capacité {{ room.capacity }} pers.</p>
+{% if room.description %}<p>{{ room.description }}</p>{% endif %}
+<div class="row g-3">
+  <div class="col-md-4"><div class="card card-body"><h2 class="h6">Équipements</h2>{{ room.equipment.all|join:", "|default:"—" }}</div></div>
+  <div class="col-md-4"><div class="card card-body"><h2 class="h6">Règles</h2>
+    Durée maximale : <strong>{{ room.max_duration_hours }} h</strong><br>
+    Temps de battement : <strong>{{ room.buffer_minutes }} min</strong></div></div>
+  <div class="col-md-4"><div class="card card-body"><h2 class="h6">Tarifs</h2>
+    <strong>{{ room.hourly_price }} DT</strong> / heure<br><strong>{{ room.daily_price }} DT</strong> / journée</div></div>
+</div>
+{% endblock %}
