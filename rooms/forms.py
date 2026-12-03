@@ -1,4 +1,5 @@
 from django import forms
+from django.utils import timezone
 
 from .models import Equipment, Room
 
@@ -29,3 +30,22 @@ class RoomForm(forms.ModelForm):
                 equipment, _ = Equipment.objects.get_or_create(name=name)
                 room.equipment.add(equipment)
         return room
+
+
+class AvailabilitySearchForm(forms.Form):
+    """US7 – search a room for a given day, slot and number of persons."""
+
+    date = forms.DateField(label="Date", widget=forms.DateInput(attrs={"type": "date"}))
+    start_time = forms.TimeField(label="Heure de début", widget=forms.TimeInput(attrs={"type": "time"}))
+    end_time = forms.TimeField(label="Heure de fin", widget=forms.TimeInput(attrs={"type": "time"}))
+    persons = forms.IntegerField(label="Nombre de personnes", min_value=1, initial=1)
+
+    def clean(self):
+        cleaned = super().clean()
+        start, end = cleaned.get("start_time"), cleaned.get("end_time")
+        if start and end and end <= start:
+            raise forms.ValidationError("L'heure de fin doit être après l'heure de début.")
+        day = cleaned.get("date")
+        if day and day < timezone.localdate():
+            self.add_error("date", "La date ne peut pas être dans le passé.")
+        return cleaned
