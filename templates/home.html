@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-5 bg-light rounded-3">
+  <h1 class="display-6">Bienvenue à Calma WorkSpace</h1>
+  <p class="lead">Réservez une salle calme et équipée pour réviser, travailler seul ou à plusieurs, tenir une réunion ou suivre une formation.</p>
+  <a class="btn btn-calma btn-lg" href="{% url 'accounts:signup' %}">Créer un compte</a>
+</div>
+{% endblock %}

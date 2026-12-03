@@ -1,0 +1,7 @@
+.bg-calma { background-color: #24394d; }
+.btn-calma { background-color: #2e7d5b; border-color: #2e7d5b; color: #fff; }
+.btn-calma:hover { background-color: #256a4c; color: #fff; }
+.planning-table { table-layout: fixed; }
+.planning-table td, .planning-table th { vertical-align: middle; }
+.badge-paid { background-color: #2e7d5b; }
+.calma-form input:not([type=checkbox]):not([type=hidden]), .calma-form select, .calma-form textarea { display:block; width:100%; padding:.375rem .75rem; border:1px solid #ced4da; border-radius:.375rem; }
