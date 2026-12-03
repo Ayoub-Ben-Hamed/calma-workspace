@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Mes réservations · Calma{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Mes réservations</h1>
+  <a class="btn btn-calma" href="{% url 'rooms:search' %}">+ Nouvelle réservation</a>
+</div>
+<h2 class="h5">À venir</h2>
+{% include "reservations/_table.html" with rows=upcoming empty="Aucune réservation à venir." %}
+<h2 class="h5 mt-4">Passées</h2>
+{% include "reservations/_table.html" with rows=past empty="Aucune réservation passée." %}
+{% endblock %}
