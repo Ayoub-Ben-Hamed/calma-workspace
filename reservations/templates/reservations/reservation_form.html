@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Réserver · Calma{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="h3 mb-3">Réserver une salle</h1>
+  <form method="post" class="card card-body calma-form">{% csrf_token %}
+    {% include "partials/form.html" %}
+    <button class="btn btn-calma">Confirmer la réservation</button>
+  </form>
+  <p class="small text-muted mt-2">Révision individuelle et tâche personnelle : 1 personne. Révision en groupe, réunion et formation : 2 personnes ou plus.</p>
+</div></div>
+{% endblock %}

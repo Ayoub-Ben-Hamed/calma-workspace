@@ -38,3 +38,31 @@ def login_as(client):
         client.force_login(user)
         return client
     return _login
+
+
+@pytest.fixture
+def make_room(db):
+    from decimal import Decimal
+
+    from rooms.models import Room
+
+    def _make(name="Salle Calme 1", room_type=Room.Type.INDIVIDUAL, capacity=4, **extra):
+        defaults = {"max_duration_hours": 4, "buffer_minutes": 15,
+                    "hourly_price": Decimal("8.00"), "daily_price": Decimal("50.00")}
+        defaults.update(extra)
+        return Room.objects.create(name=name, room_type=room_type, capacity=capacity, **defaults)
+    return _make
+
+
+@pytest.fixture
+def slot():
+    """slot(hour, minutes_long=60, days=1) -> (start, end) aware datetimes, `days` from today."""
+    from datetime import datetime, timedelta, time
+
+    from django.utils import timezone
+
+    def _slot(hour=10, minute=0, length=60, days=1):
+        day = timezone.localdate() + timedelta(days=days)
+        start = timezone.make_aware(datetime.combine(day, time(hour, minute)))
+        return start, start + timedelta(minutes=length)
+    return _slot
