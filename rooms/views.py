@@ -5,8 +5,9 @@ from django.views.decorators.http import require_POST
 from accounts.decorators import role_required
 from accounts.models import User
 
-from .forms import RoomForm
+from .forms import AvailabilitySearchForm, RoomForm
 from .models import Room
+from .services import available_rooms, make_slot
 
 manager_only = role_required(User.Role.MANAGER)
 
@@ -57,3 +58,15 @@ def room_toggle(request, pk):
     state = "activée" if room.is_active else "désactivée"
     messages.info(request, f"Salle « {room} » {state}.")
     return redirect("rooms:list")
+
+
+def search(request):
+    """US7 – search the rooms available for a date, a slot and a number of persons."""
+    form = AvailabilitySearchForm(request.GET or None)
+    results, slot = None, None
+    if form.is_bound and form.is_valid():
+        d = form.cleaned_data
+        start, end = make_slot(d["date"], d["start_time"], d["end_time"])
+        results = list(available_rooms(start, end, d["persons"]))
+        slot = {"start": start, "end": end, "persons": d["persons"]}
+    return render(request, "rooms/search.html", {"form": form, "results": results, "slot": slot})
