@@ -1,3 +1,59 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-# Create your views here.
+from accounts.decorators import role_required
+from accounts.models import User
+
+from .forms import RoomForm
+from .models import Room
+
+manager_only = role_required(User.Role.MANAGER)
+
+
+@manager_only
+def room_list(request):
+    """US4 – the manager lists the rooms of the centre."""
+    rooms = Room.objects.prefetch_related("equipment")
+    return render(request, "rooms/room_list.html", {"rooms": rooms})
+
+
+def room_detail(request, pk):
+    """US6 – the room sheet shows its rules and its prices."""
+    room = get_object_or_404(Room.objects.prefetch_related("equipment"), pk=pk)
+    return render(request, "rooms/room_detail.html", {"room": room})
+
+
+@manager_only
+def room_create(request):
+    """US4 – the manager creates a room."""
+    form = RoomForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        room = form.save()
+        messages.success(request, f"Salle « {room} » créée.")
+        return redirect("rooms:list")
+    return render(request, "rooms/room_form.html", {"form": form, "title": "Nouvelle salle"})
+
+
+@manager_only
+def room_update(request, pk):
+    """US5 – the manager edits a room."""
+    room = get_object_or_404(Room, pk=pk)
+    form = RoomForm(request.POST or None, instance=room)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, f"Salle « {room} » modifiée.")
+        return redirect("rooms:list")
+    return render(request, "rooms/room_form.html", {"form": form, "title": f"Modifier « {room} »"})
+
+
+@manager_only
+@require_POST
+def room_toggle(request, pk):
+    """US5 – the manager activates or deactivates a room."""
+    room = get_object_or_404(Room, pk=pk)
+    room.is_active = not room.is_active
+    room.save(update_fields=["is_active"])
+    state = "activée" if room.is_active else "désactivée"
+    messages.info(request, f"Salle « {room} » {state}.")
+    return redirect("rooms:list")

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="h3 mb-3">{{ title }}</h1>
+  <form method="post" class="card card-body calma-form">{% csrf_token %}
+    {% include "partials/form.html" %}
+    <div><button class="btn btn-calma">Enregistrer</button> <a class="btn btn-link" href="{% url 'rooms:list' %}">Annuler</a></div>
+  </form>
+</div></div>
+{% endblock %}
