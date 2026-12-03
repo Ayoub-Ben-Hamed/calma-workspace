@@ -10,4 +10,6 @@ urlpatterns = [
     path("connexion/", auth_views.LoginView.as_view(template_name="accounts/login.html", redirect_authenticated_user=True), name="login"),
     path("deconnexion/", auth_views.LogoutView.as_view(), name="logout"),
     path("profil/", views.profile, name="profile"),
+    path("personnel/", views.staff_list, name="staff_list"),
+    path("personnel/nouveau/", views.staff_create, name="staff_create"),
 ]
