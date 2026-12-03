@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import SignUpForm
+from .decorators import role_required
+from .forms import SignUpForm, StaffCreationForm
+from .models import User
 
 
 def signup(request):
@@ -23,3 +25,21 @@ def signup(request):
 def profile(request):
     """US2 – the logged-in user sees their own profile."""
     return render(request, "accounts/profile.html")
+
+
+@role_required(User.Role.MANAGER)
+def staff_list(request):
+    """US3 – the manager lists the staff accounts."""
+    staff = User.objects.filter(role__in=User.STAFF_ROLES).order_by("role", "username")
+    return render(request, "accounts/staff_list.html", {"staff": staff})
+
+
+@role_required(User.Role.MANAGER)
+def staff_create(request):
+    """US3 – the manager creates a staff account."""
+    form = StaffCreationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        member = form.save()
+        messages.success(request, f"Compte {member.get_role_display()} « {member.username} » créé.")
+        return redirect("accounts:staff_list")
+    return render(request, "accounts/staff_form.html", {"form": form})
