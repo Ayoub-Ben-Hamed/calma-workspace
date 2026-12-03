@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">Réservation n° {{ r.pk }} <span class="badge text-bg-{% if r.status == 'confirmed' %}success{% else %}secondary{% endif %}">{{ r.get_status_display }}</span></h1>
+<dl class="row mt-3">
+  <dt class="col-sm-3">Salle</dt><dd class="col-sm-9"><a href="{% url 'rooms:detail' r.room.pk %}">{{ r.room }}</a> ({{ r.room.get_room_type_display }})</dd>
+  <dt class="col-sm-3">Nature</dt><dd class="col-sm-9">{{ r.get_reservation_type_display }}</dd>
+  <dt class="col-sm-3">Créneau</dt><dd class="col-sm-9">{{ r.start|date:"l d/m/Y" }}, {{ r.start|time:"H:i" }} – {{ r.end|time:"H:i" }}</dd>
+  <dt class="col-sm-3">Personnes</dt><dd class="col-sm-9">{{ r.persons }}</dd>
+  {% if r.participants %}<dt class="col-sm-3">Participants</dt><dd class="col-sm-9">{{ r.participants|linebreaksbr }}</dd>{% endif %}
+</dl>
+<div class="d-flex gap-2">
+  <a class="btn btn-outline-secondary" href="{% url 'rooms:search' %}">← Rechercher une salle</a>
+</div>
+{% endblock %}
