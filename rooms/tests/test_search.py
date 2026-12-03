@@ -81,6 +81,24 @@ class AvailableRoomsTests(TestCase):
         self.assertEqual(response.context["results"], [])
         self.assertContains(response, "Aucune salle disponible")
 
+    def test_a_room_already_booked_on_the_slot_is_not_listed(self):
+        from django.contrib.auth import get_user_model
+
+        from reservations.models import Reservation
+
+        room = make_room("Salle Calme 1", capacity=4)
+        other = make_room("Salle Calme 2", capacity=4)
+        client_user = get_user_model().objects.create_user("amel", password="calma2026!")
+        Reservation.objects.create(
+            client=client_user, room=room, reservation_type=Reservation.Type.INDIVIDUAL_REVISION,
+            start=self.start, end=self.end, persons=1)
+
+        response = self.client.get(reverse("rooms:search"), {
+            "date": self.day.isoformat(), "start_time": "10:00", "end_time": "12:00", "persons": 1})
+        names = [r.name for r in response.context["results"]]
+        self.assertNotIn("Salle Calme 1", names)
+        self.assertIn("Salle Calme 2", names)
+
 
 class SeedDemoTests(TestCase):
     """La commande seed_demo doit être idempotente."""
@@ -96,5 +114,4 @@ class SeedDemoTests(TestCase):
         self.assertEqual(Room.objects.count(), 6)
 
     # TODO #13 : le cas « une salle déjà réservée sur le créneau n'est pas listée »
-    # ne peut pas encore être testé, le module reservations n'existe pas encore.
-    # Il sera écrit avec US9/US10.
+    # est maintenant couvert par AvailableRoomsTests (US9/US10).
