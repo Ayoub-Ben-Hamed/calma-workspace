@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Inscription · Calma{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+  <h1 class="h3 mb-3">Créer un compte</h1>
+  <form method="post" class="card card-body calma-form">{% csrf_token %}
+    {% include "partials/form.html" %}
+    <button class="btn btn-calma">Créer mon compte</button>
+  </form>
+  <p class="mt-3">Déjà inscrit ? <a href="{% url 'accounts:login' %}">Se connecter</a></p>
+</div></div>
+{% endblock %}

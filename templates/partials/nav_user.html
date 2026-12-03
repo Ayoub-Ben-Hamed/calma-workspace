@@ -1,0 +1,7 @@
+{% if user.is_authenticated %}
+  <li class="nav-item"><a class="nav-link me-2 text-nowrap" href="{% url 'accounts:profile' %}">{{ user }} · {{ user.get_role_display }}</a></li>
+  <li class="nav-item"><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-light mt-1">Déconnexion</button></form></li>
+{% else %}
+  <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Connexion</a></li>
+  <li class="nav-item"><a class="btn btn-sm btn-light mt-1 ms-2" href="{% url 'accounts:signup' %}">S'inscrire</a></li>
+{% endif %}
