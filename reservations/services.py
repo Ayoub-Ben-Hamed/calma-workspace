@@ -62,14 +62,13 @@ def conflicting_reservations(room, start, end, exclude_pk=None):
     Two bookings A and B of the same room are compatible when
     A.end + buffer <= B.start  or  B.end + buffer <= A.start.
 
-    FIXME (US10): the buffer is currently only taken into account on the ``start``
-    side of the new booking. A booking that starts less than ``buffer_minutes``
-    after the previous one ends is therefore accepted. See issue #19.
+    The buffer is applied on both sides: a booking that starts less than
+    ``buffer_minutes`` after the previous one ends is a conflict too.
     """
     buffer = timedelta(minutes=room.buffer_minutes)
     qs = Reservation.objects.filter(
         room=room, status=Reservation.Status.CONFIRMED,
-        start__lt=end + buffer, end__gt=start,
+        start__lt=end + buffer, end__gt=start - buffer,
     )
     if exclude_pk:
         qs = qs.exclude(pk=exclude_pk)
