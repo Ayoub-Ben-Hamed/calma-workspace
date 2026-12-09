@@ -1,0 +1,31 @@
+---
+title: Séquence – Encaisser un paiement et émettre le reçu (US13, US14)
+---
+sequenceDiagram
+  autonumber
+  actor A as Agent de paiement
+  participant V as Vue collect
+  participant S as services.record_payment
+  participant R as Reservation (verrou)
+  participant P as Payment (base)
+  participant PDF as receipt_pdf
+
+  A->>V: GET /caisse/encaisser/{id}/
+  V-->>A: récapitulatif + montant = prix de la réservation
+  A->>V: POST mode de paiement
+  V->>S: record_payment(réservation, mode, agent)
+  activate S
+  S->>R: select_for_update(pk)
+  alt réservation annulée ou déjà payée
+    S-->>V: ValidationError
+    V-->>A: message d'erreur
+  else
+    S->>P: next_receipt_number() → RC-AAAA-NNNNN
+    S->>P: INSERT Payment (montant, mode, agent, n° reçu)
+    S-->>V: paiement
+    deactivate S
+    V-->>A: redirection → reçu
+    A->>V: GET /caisse/recu/{id}/pdf/
+    V->>PDF: render_receipt(paiement)
+    PDF-->>A: fichier PDF
+  end

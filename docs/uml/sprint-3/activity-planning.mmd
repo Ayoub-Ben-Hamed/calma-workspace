@@ -1,0 +1,18 @@
+---
+title: Activité – Accueillir un client avec le planning du jour (US15)
+---
+flowchart TD
+  A([Début de journée]) --> B[Agent de suivi ouvre le planning du jour]
+  B --> C{Client arrive}
+  C --> D[Retrouver la réservation<br/>par salle et heure]
+  D --> E{Réservation trouvée ?}
+  E -- non --> F[Proposer une recherche de salle libre]
+  F --> C
+  E -- oui --> G{Payée ?}
+  G -- non --> H[Orienter vers l'agent de paiement]
+  H --> I[Agent de paiement encaisse et remet le reçu]
+  I --> J[Accompagner le client à la salle]
+  G -- oui --> J
+  J --> K{Autre client ?}
+  K -- oui --> C
+  K -- non --> L([Fin de journée])
