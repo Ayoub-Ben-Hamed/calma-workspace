@@ -16,4 +16,5 @@ urlpatterns = [
     path("salles/", include("rooms.urls")),
     path("reservations/", include("reservations.urls")),
     path("caisse/", include("billing.urls")),
+    path("notifications/", include("notifications.urls")),
 ]

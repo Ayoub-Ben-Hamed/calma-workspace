@@ -14,6 +14,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from notifications import services as notify
 from rooms.models import Room
 
 from .models import Reservation
@@ -120,11 +121,13 @@ def create_reservation(*, client, room, start, end, persons, reservation_type, p
     room = Room.objects.select_for_update().get(pk=room.pk)
     validate_booking(room=room, start=start, end=end, persons=persons, reservation_type=reservation_type)
     quote = compute_price(room, start, end)
-    return Reservation.objects.create(
+    reservation = Reservation.objects.create(
         client=client, room=room, start=start, end=end, persons=persons,
         reservation_type=reservation_type, participants=participants.strip(),
         price=quote.amount, pricing_mode=quote.mode,
     )
+    notify.reservation_confirmed(reservation)
+    return reservation
 
 
 def can_cancel(reservation, now=None) -> bool:
@@ -143,4 +146,5 @@ def cancel_reservation(reservation, by):
         raise ValidationError("Cette réservation ne peut plus être annulée (déjà commencée, payée ou annulée).")
     reservation.status = Reservation.Status.CANCELLED
     reservation.save(update_fields=["status"])
+    notify.reservation_cancelled(reservation)
     return reservation
