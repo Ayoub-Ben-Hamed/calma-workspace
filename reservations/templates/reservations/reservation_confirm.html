@@ -16,6 +16,7 @@
       <tr class="{% if quote.mode == 'hourly' %}table-success fw-semibold{% endif %}"><td>À l'heure</td><td>{{ quote.hours }} h commencée(s) × {{ booking.room.hourly_price }} DT</td><td class="text-end">{{ quote.hourly_total }} DT</td></tr>
       <tr class="{% if quote.mode == 'daily' %}table-success fw-semibold{% endif %}"><td>À la journée</td><td>{{ quote.days }} jour(s) × {{ booking.room.daily_price }} DT</td><td class="text-end">{{ quote.daily_total }} DT</td></tr>
     </table>
+    {% if quote.discount_percent %}<p class="mb-1">Remise abonné : −{{ quote.discount_percent }} % sur {{ quote.base_amount }} DT</p>{% endif %}
     <p class="mb-0">Tarif le plus avantageux appliqué ({{ quote.mode_label }}) : <strong class="fs-5">{{ quote.amount }} DT</strong></p>
   </div></div>
   <form method="post">{% csrf_token %}

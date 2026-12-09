@@ -129,7 +129,7 @@ def create_reservation(*, client, room, start, end, persons, reservation_type, p
     # the other (effective on PostgreSQL/MySQL; SQLite already serialises writes).
     room = Room.objects.select_for_update().get(pk=room.pk)
     validate_booking(room=room, start=start, end=end, persons=persons, reservation_type=reservation_type, client=client)
-    quote = compute_price(room, start, end)
+    quote = compute_price(room, start, end, client=client)
     reservation = Reservation.objects.create(
         client=client, room=room, start=start, end=end, persons=persons,
         reservation_type=reservation_type, participants=participants.strip(),

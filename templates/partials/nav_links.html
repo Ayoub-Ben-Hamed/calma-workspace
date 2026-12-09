@@ -11,6 +11,7 @@
   {% endif %}
   {% if user.is_cashier or user.is_manager %}
     <li class="nav-item"><a class="nav-link" href="{% url 'billing:to_collect' %}">Caisse</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'billing:subscriptions' %}">Abonnements</a></li>
   {% endif %}
   {% if user.is_manager %}
     <li class="nav-item"><a class="nav-link" href="{% url 'rooms:list' %}">Salles</a></li>
