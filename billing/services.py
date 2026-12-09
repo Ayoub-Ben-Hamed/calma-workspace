@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from notifications import services as notify
 from reservations.models import Reservation
 
 from .models import Payment
@@ -26,9 +27,11 @@ def record_payment(*, reservation, method, cashier) -> Payment:
     if Payment.objects.filter(reservation=reservation).exists():
         raise ValidationError("Cette réservation est déjà payée.")
     try:
-        return Payment.objects.create(
+        payment = Payment.objects.create(
             reservation=reservation, amount=reservation.price, method=method,
             cashier=cashier, receipt_number=next_receipt_number(),
         )
     except IntegrityError as exc:  # two cashiers at the same time
         raise ValidationError("Cette réservation vient d'être encaissée.") from exc
+    notify.payment_recorded(payment)
+    return payment
