@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Reçu {{ p.receipt_number }}{% endblock %}
+{% block content %}
+<style>@media print { nav, .no-print { display:none !important; } }</style>
+<div class="row justify-content-center"><div class="col-lg-6">
+  <div class="card shadow-sm">
+    <div class="card-header bg-calma text-white d-flex justify-content-between"><strong>Calma WorkSpace · Reçu</strong><span>{{ p.receipt_number }}</span></div>
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-5">Client</dt><dd class="col-7">{{ p.reservation.client }}</dd>
+        <dt class="col-5">Salle</dt><dd class="col-7">{{ p.reservation.room }}</dd>
+        <dt class="col-5">Nature</dt><dd class="col-7">{{ p.reservation.get_reservation_type_display }}</dd>
+        <dt class="col-5">Créneau</dt><dd class="col-7">{{ p.reservation.start|date:"d/m/Y" }} {{ p.reservation.start|time:"H:i" }} – {{ p.reservation.end|time:"H:i" }}</dd>
+        <dt class="col-5">Personnes</dt><dd class="col-7">{{ p.reservation.persons }}</dd>
+        <dt class="col-5">Mode de paiement</dt><dd class="col-7">{{ p.get_method_display }}</dd>
+        <dt class="col-5">Payé le</dt><dd class="col-7">{{ p.paid_at|date:"d/m/Y H:i" }}</dd>
+        <dt class="col-5">Encaissé par</dt><dd class="col-7">{{ p.cashier }}</dd>
+      </dl>
+      <hr><div class="d-flex justify-content-between fs-4"><span>Montant payé</span><strong>{{ p.amount }} DT</strong></div>
+    </div>
+  </div>
+  <div class="mt-3 no-print">
+    <button class="btn btn-outline-dark" onclick="window.print()">Imprimer</button>
+    <a class="btn btn-calma" href="{% url 'billing:receipt_pdf' p.pk %}">Télécharger le PDF</a>
+  </div>
+</div></div>
+{% endblock %}

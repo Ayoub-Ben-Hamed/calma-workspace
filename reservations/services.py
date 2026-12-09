@@ -17,6 +17,7 @@ from django.utils import timezone
 from rooms.models import Room
 
 from .models import Reservation
+from .pricing import compute_price
 
 
 def check_type_rules(room, reservation_type, persons):
@@ -118,7 +119,9 @@ def create_reservation(*, client, room, start, end, persons, reservation_type, p
     # the other (effective on PostgreSQL/MySQL; SQLite already serialises writes).
     room = Room.objects.select_for_update().get(pk=room.pk)
     validate_booking(room=room, start=start, end=end, persons=persons, reservation_type=reservation_type)
+    quote = compute_price(room, start, end)
     return Reservation.objects.create(
         client=client, room=room, start=start, end=end, persons=persons,
         reservation_type=reservation_type, participants=participants.strip(),
+        price=quote.amount, pricing_mode=quote.mode,
     )

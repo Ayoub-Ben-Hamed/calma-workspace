@@ -15,4 +15,5 @@ urlpatterns = [
     path("compte/", include("accounts.urls")),
     path("salles/", include("rooms.urls")),
     path("reservations/", include("reservations.urls")),
+    path("caisse/", include("billing.urls")),
 ]
