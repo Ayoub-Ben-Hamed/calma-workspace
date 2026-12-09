@@ -5,6 +5,9 @@
   {% if user.is_client %}
     <li class="nav-item"><a class="nav-link" href="{% url 'reservations:mine' %}">Mes réservations</a></li>
   {% endif %}
+  {% if user.is_front_desk or user.is_manager %}
+    <li class="nav-item"><a class="nav-link" href="{% url 'reservations:planning' %}">Planning du jour</a></li>
+  {% endif %}
   {% if user.is_cashier or user.is_manager %}
     <li class="nav-item"><a class="nav-link" href="{% url 'billing:to_collect' %}">Caisse</a></li>
   {% endif %}

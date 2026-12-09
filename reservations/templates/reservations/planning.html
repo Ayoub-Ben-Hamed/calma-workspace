@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Planning du {{ day|date:"d/m/Y" }} · Calma{% endblock %}
+{% block content %}
+<style>
+  .timeline { position: relative; height: 34px; background: repeating-linear-gradient(90deg, #f4f6f8 0, #f4f6f8 calc(100%/14 - 1px), #dde2e7 calc(100%/14 - 1px), #dde2e7 calc(100%/14)); border-radius: 4px; }
+  .timeline .bar { position: absolute; top: 3px; bottom: 3px; border-radius: 4px; color: #fff; font-size: .72rem; padding: 2px 6px; overflow: hidden; white-space: nowrap; }
+  .bar.paid { background: #2e7d5b; } .bar.unpaid { background: #c2410c; }
+  .hours { display: grid; grid-template-columns: repeat(14, 1fr); font-size: .7rem; color: #6c757d; }
+</style>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Planning du {{ day|date:"l d F Y" }}</h1>
+  <form class="d-flex gap-2" method="get">
+    <a class="btn btn-outline-secondary" href="?date={{ prev|date:'Y-m-d' }}">←</a>
+    <input class="form-control" type="date" name="date" value="{{ day|date:'Y-m-d' }}" onchange="this.form.submit()">
+    <a class="btn btn-outline-secondary" href="?date={{ next|date:'Y-m-d' }}">→</a>
+  </form>
+</div>
+<p class="text-muted">{{ count }} réservation(s) · <span class="badge" style="background:#2e7d5b">payée</span> <span class="badge" style="background:#c2410c">à encaisser</span></p>
+
+<div class="card mb-4"><div class="card-body">
+  <div class="row"><div class="col-md-2"></div><div class="col-md-10"><div class="hours">{% for h in hours %}<span>{{ h }}h</span>{% endfor %}</div></div></div>
+  {% for row in rows %}
+  <div class="row align-items-center py-1">
+    <div class="col-md-2 small fw-semibold">{{ row.room.name }}<br><span class="text-muted fw-normal">{{ row.room.capacity }} pers.</span></div>
+    <div class="col-md-10"><div class="timeline">
+      {% for r in row.reservations %}
+        <div class="bar {% if r.payment %}paid{% else %}unpaid{% endif %}" style="left: {{ r.bar_left|stringformat:'s' }}%; width: {{ r.bar_width|stringformat:'s' }}%" title="{{ r.client }} · {{ r.get_reservation_type_display }} · {{ r.persons }} pers.">{{ r.start|time:"H:i" }} {{ r.client }}</div>
+      {% endfor %}
+    </div></div>
+  </div>
+  {% endfor %}
+</div></div>
+
+{% for row in rows %}{% if row.reservations %}
+<h2 class="h6 mt-3">{{ row.room.name }}</h2>
+<table class="table table-sm planning-table">
+  <thead><tr><th style="width:9rem">Créneau</th><th>Client</th><th>Nature</th><th>Pers.</th><th>Paiement</th></tr></thead>
+  <tbody>{% for r in row.reservations %}
+    <tr><td>{{ r.start|time:"H:i" }} – {{ r.end|time:"H:i" }}</td><td>{{ r.client }}{% if r.client.phone %} · {{ r.client.phone }}{% endif %}</td>
+      <td>{{ r.get_reservation_type_display }}</td><td>{{ r.persons }}</td>
+      <td>{% if r.payment %}<span class="badge text-bg-success">Payée</span>{% else %}<span class="badge text-bg-warning">À encaisser · {{ r.price }} DT</span>{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table>
+{% endif %}{% empty %}<p class="text-muted">Aucune salle.</p>{% endfor %}
+{% if not count %}<div class="alert alert-light">Aucune réservation ce jour-là.</div>{% endif %}
+{% endblock %}

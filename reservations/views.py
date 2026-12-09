@@ -3,10 +3,14 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from accounts.decorators import client_required
+from datetime import date, timedelta
+
+from accounts.decorators import client_required, role_required
+from accounts.models import User
 
 from .forms import ReservationForm, initial_from_query
 from .models import Reservation
+from .planning import DAY_END, DAY_START, daily_planning
 from .pricing import compute_price
 from .services import create_reservation, validate_booking
 
@@ -51,4 +55,18 @@ def my_reservations(request):
     return render(request, "reservations/my_reservations.html", {
         "upcoming": mine.filter(end__gte=now).order_by("start"),
         "past": mine.filter(end__lt=now).order_by("-start"),
+    })
+
+
+@role_required(User.Role.FRONT_DESK, User.Role.MANAGER)
+def planning(request):
+    """US15 – daily planning of every room (default: today)."""
+    try:
+        day = date.fromisoformat(request.GET.get("date", ""))
+    except ValueError:
+        day = timezone.localdate()
+    rows = daily_planning(day)
+    return render(request, "reservations/planning.html", {
+        "day": day, "rows": rows, "prev": day - timedelta(days=1), "next": day + timedelta(days=1),
+        "hours": range(DAY_START, DAY_END), "count": sum(len(r.reservations) for r in rows),
     })
