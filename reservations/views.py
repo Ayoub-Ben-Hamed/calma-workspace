@@ -1,9 +1,10 @@
+from datetime import date, timedelta
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-
-from datetime import date, timedelta
+from django.views.decorators.http import require_POST
 
 from accounts.decorators import client_required, role_required
 from accounts.models import User
@@ -12,7 +13,7 @@ from .forms import ReservationForm, initial_from_query
 from .models import Reservation
 from .planning import DAY_END, DAY_START, daily_planning
 from .pricing import compute_price
-from .services import create_reservation, validate_booking
+from .services import can_cancel, cancel_reservation, create_reservation, validate_booking
 
 
 @client_required
@@ -44,7 +45,21 @@ def reservation_create(request):
 def reservation_detail(request, pk):
     """The client sees the reservation they just made."""
     reservation = get_object_or_404(Reservation.objects.select_related("room"), pk=pk, client=request.user)
-    return render(request, "reservations/reservation_detail.html", {"r": reservation})
+    return render(request, "reservations/reservation_detail.html", {"r": reservation, "can_cancel": can_cancel(reservation)})
+
+
+@client_required
+@require_POST
+def reservation_cancel(request, pk):
+    """US16 – the client cancels one of their upcoming, unpaid reservations."""
+    reservation = get_object_or_404(Reservation, pk=pk, client=request.user)
+    try:
+        cancel_reservation(reservation, by=request.user)
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+    else:
+        messages.success(request, "Réservation annulée : la salle est de nouveau disponible.")
+    return redirect("reservations:detail", pk=pk)
 
 
 @client_required
