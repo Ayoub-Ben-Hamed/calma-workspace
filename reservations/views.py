@@ -25,7 +25,8 @@ def reservation_create(request):
             booking = form.booking_kwargs
             try:
                 if "confirm" not in request.POST:
-                    validate_booking(**{k: v for k, v in booking.items() if k != "participants"})
+                    # Step 1: check the rules and show the price before confirming (US12).
+                    validate_booking(client=request.user, **{k: v for k, v in booking.items() if k != "participants"})
                     quote = compute_price(booking["room"], booking["start"], booking["end"])
                     return render(request, "reservations/reservation_confirm.html",
                                   {"form": form, "booking": booking, "quote": quote})

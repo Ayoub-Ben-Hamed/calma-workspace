@@ -15,15 +15,33 @@ class SignUpForm(UserCreationForm):
         choices=[(r.value, r.label) for r in User.CLIENT_ROLES],
     )
 
+    birth_date = forms.DateField(label="Date de naissance", required=False, widget=forms.DateInput(attrs={"type": "date"}))
+    parent_name = forms.CharField(label="Nom du parent (élève mineur)", max_length=150, required=False)
+    parent_phone = forms.CharField(label="Téléphone du parent (élève mineur)", max_length=20, required=False)
+
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ("username", "first_name", "last_name", "email", "phone", "role")
+        fields = ("username", "first_name", "last_name", "email", "phone", "role",
+                  "birth_date", "parent_name", "parent_phone")
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("Cette adresse e-mail est déjà utilisée.")
         return email
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("role") == User.Role.PUPIL:
+            if not cleaned.get("birth_date"):
+                self.add_error("birth_date", "La date de naissance est obligatoire pour un élève.")
+            else:
+                probe = User(role=User.Role.PUPIL, birth_date=cleaned["birth_date"])
+                if probe.is_minor:
+                    for f in ("parent_name", "parent_phone"):
+                        if not cleaned.get(f):
+                            self.add_error(f, "Obligatoire pour un élève mineur.")
+        return cleaned
 
 
 class StaffCreationForm(UserCreationForm):

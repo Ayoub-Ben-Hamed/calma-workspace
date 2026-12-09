@@ -7,6 +7,7 @@
   {% endif %}
   {% if user.is_front_desk or user.is_manager %}
     <li class="nav-item"><a class="nav-link" href="{% url 'reservations:planning' %}">Planning du jour</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:authorizations' %}">Autorisations</a></li>
   {% endif %}
   {% if user.is_cashier or user.is_manager %}
     <li class="nav-item"><a class="nav-link" href="{% url 'billing:to_collect' %}">Caisse</a></li>
