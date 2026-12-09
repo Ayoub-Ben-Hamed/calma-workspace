@@ -7,6 +7,7 @@
   <dt class="col-sm-3">Créneau</dt><dd class="col-sm-9">{{ r.start|date:"l d/m/Y" }}, {{ r.start|time:"H:i" }} – {{ r.end|time:"H:i" }}</dd>
   <dt class="col-sm-3">Personnes</dt><dd class="col-sm-9">{{ r.persons }}</dd>
   <dt class="col-sm-3">Prix</dt><dd class="col-sm-9"><strong>{{ r.price }} DT</strong> ({{ r.get_pricing_mode_display|lower }})</dd>
+  <dt class="col-sm-3">Paiement</dt><dd class="col-sm-9">{% if r.payment %}Payée · <a href="{% url 'billing:receipt' r.payment.pk %}">reçu {{ r.payment.receipt_number }}</a>{% else %}À régler à l'accueil{% endif %}</dd>
   {% if r.participants %}<dt class="col-sm-3">Participants</dt><dd class="col-sm-9">{{ r.participants|linebreaksbr }}</dd>{% endif %}
 </dl>
 <div class="d-flex gap-2">

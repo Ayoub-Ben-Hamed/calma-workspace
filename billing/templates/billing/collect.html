@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+  <h1 class="h3 mb-3">Encaisser la réservation n° {{ r.pk }}</h1>
+  <div class="card card-body mb-3">
+    <dl class="row mb-0">
+      <dt class="col-5">Client</dt><dd class="col-7">{{ r.client }}</dd>
+      <dt class="col-5">Salle</dt><dd class="col-7">{{ r.room }}</dd>
+      <dt class="col-5">Créneau</dt><dd class="col-7">{{ r.start|date:"d/m/Y" }} {{ r.start|time:"H:i" }} – {{ r.end|time:"H:i" }}</dd>
+      <dt class="col-5">Tarif</dt><dd class="col-7">{{ r.get_pricing_mode_display }}</dd>
+      <dt class="col-5">Montant</dt><dd class="col-7 fs-4 fw-semibold">{{ r.price }} DT</dd>
+    </dl>
+  </div>
+  <form method="post" class="card card-body">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+    <p class="fw-semibold mb-2">Mode de paiement</p>
+    {% for choice in form.method %}<div class="form-check">{{ choice.tag }} <label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label></div>{% endfor %}
+    {% for e in form.method.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    <button class="btn btn-calma mt-3">Enregistrer le paiement et émettre le reçu</button>
+  </form>
+</div></div>
+{% endblock %}

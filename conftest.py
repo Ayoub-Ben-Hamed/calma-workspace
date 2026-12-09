@@ -66,3 +66,17 @@ def slot():
         start = timezone.make_aware(datetime.combine(day, time(hour, minute)))
         return start, start + timedelta(minutes=length)
     return _slot
+
+
+@pytest.fixture
+def make_reservation(db, client_user, make_room, slot):
+    """A confirmed reservation tomorrow, priced by the booking service."""
+    from reservations.models import Reservation
+    from reservations.services import create_reservation
+
+    def _make(client=None, room=None, hour=10, length=120, **extra):
+        start, end = slot(hour, length=length)
+        data = {"persons": 1, "reservation_type": Reservation.Type.PERSONAL_TASK}
+        data.update(extra)
+        return create_reservation(client=client or client_user, room=room or make_room(), start=start, end=end, **data)
+    return _make
