@@ -164,8 +164,13 @@ class BookingViewTests(TestCase):
         self.assertEqual(self.client.get(reverse("reservations:detail", args=[mine.pk])).status_code, 200)
         self.assertEqual(self.client.get(reverse("reservations:detail", args=[other.pk])).status_code, 404)
 
-    # TODO #14 : le critère « après confirmation, la réservation apparaît dans
-    # « Mes réservations » » n'est pas encore testé, la page n'existe pas (US11).
+    def test_after_confirmation_the_reservation_appears_in_my_reservations(self):
+        self.client.force_login(self.client_user)
+        self.client.post(reverse("reservations:create"), self.payload())
+        reservation = Reservation.objects.get()
+        response = self.client.get(reverse("reservations:mine"))
+        self.assertIn(reservation, list(response.context["upcoming"]))
+        self.assertContains(response, "Salle Calme 1")
 
     def tomorrow(self, hour):
         from datetime import datetime, time, timedelta

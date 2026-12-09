@@ -146,5 +146,15 @@ class RoomRulesTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("hourly_price", response.context["form"].errors)
 
-    # TODO #21 : le cas « battement = 0 » n'est pas encore couvert par un test.
-    # La tâche « US6 – Tests » reste ouverte tant que ce n'est pas fait.
+    def test_a_buffer_of_zero_minutes_is_accepted(self):
+        response = self.client.post(reverse("rooms:update", args=[self.room.pk]),
+                                    room_payload(buffer_minutes=0))
+        self.assertEqual(response.status_code, 302)
+        self.room.refresh_from_db()
+        self.assertEqual(self.room.buffer_minutes, 0)
+
+    def test_the_buffer_cannot_be_negative(self):
+        response = self.client.post(reverse("rooms:update", args=[self.room.pk]),
+                                    room_payload(buffer_minutes=-5))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("buffer_minutes", response.context["form"].errors)
