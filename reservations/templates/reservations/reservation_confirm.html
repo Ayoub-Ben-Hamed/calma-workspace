@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Confirmer · Calma{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="h3 mb-3">Récapitulatif</h1>
+  <div class="card mb-3"><div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Salle</dt><dd class="col-sm-8">{{ booking.room }} ({{ booking.room.get_room_type_display }})</dd>
+      <dt class="col-sm-4">Créneau</dt><dd class="col-sm-8">{{ booking.start|date:"l d/m/Y" }}, {{ booking.start|time:"H:i" }} – {{ booking.end|time:"H:i" }}</dd>
+      <dt class="col-sm-4">Personnes</dt><dd class="col-sm-8">{{ booking.persons }}</dd>
+    </dl>
+  </div></div>
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h6">Prix</h2>
+    <table class="table table-sm mb-2">
+      <tr class="{% if quote.mode == 'hourly' %}table-success fw-semibold{% endif %}"><td>À l'heure</td><td>{{ quote.hours }} h commencée(s) × {{ booking.room.hourly_price }} DT</td><td class="text-end">{{ quote.hourly_total }} DT</td></tr>
+      <tr class="{% if quote.mode == 'daily' %}table-success fw-semibold{% endif %}"><td>À la journée</td><td>{{ quote.days }} jour(s) × {{ booking.room.daily_price }} DT</td><td class="text-end">{{ quote.daily_total }} DT</td></tr>
+    </table>
+    <p class="mb-0">Tarif le plus avantageux appliqué ({{ quote.mode_label }}) : <strong class="fs-5">{{ quote.amount }} DT</strong></p>
+  </div></div>
+  <form method="post">{% csrf_token %}
+    {% for field in form %}<input type="hidden" name="{{ field.html_name }}" value="{{ field.value|default_if_none:'' }}">{% endfor %}
+    <button class="btn btn-calma" name="confirm" value="1">Confirmer la réservation</button>
+    <button class="btn btn-link" formaction="{% url 'reservations:create' %}" formmethod="get">Modifier</button>
+  </form>
+</div></div>
+{% endblock %}

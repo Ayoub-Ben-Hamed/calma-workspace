@@ -39,6 +39,11 @@ class Reservation(models.Model):
     persons = models.PositiveIntegerField("nombre de personnes", validators=[MinValueValidator(1)])
     participants = models.TextField("participants", blank=True, help_text="Un nom par ligne (réservation de groupe).")
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.CONFIRMED)
+    # US12 – price computed at booking time (kept even if the room's prices change later)
+    price = models.DecimalField("prix (DT)", max_digits=9, decimal_places=2, default=0)
+    pricing_mode = models.CharField(
+        "tarif appliqué", max_length=10, choices=[("hourly", "À l'heure"), ("daily", "À la journée")], default="hourly"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

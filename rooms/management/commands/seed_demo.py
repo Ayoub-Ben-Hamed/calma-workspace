@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from reservations.models import Reservation
+from reservations.pricing import compute_price
 from rooms.models import Equipment, Room
 
 PASSWORD = "calma2026!"
@@ -75,7 +76,9 @@ class Command(BaseCommand):
             room = Room.objects.get(name=room_name)
             start = timezone.make_aware(datetime.combine(day, time(h1, m1)))
             end = timezone.make_aware(datetime.combine(day, time(h2, m2)))
+            quote = compute_price(room, start, end)
             Reservation.objects.create(
                 client=User.objects.get(username=username), room=room, reservation_type=kind,
                 persons=persons, participants=participants, start=start, end=end,
+                price=quote.amount, pricing_mode=quote.mode,
             )

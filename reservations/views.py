@@ -7,7 +7,8 @@ from accounts.decorators import client_required
 
 from .forms import ReservationForm, initial_from_query
 from .models import Reservation
-from .services import create_reservation
+from .pricing import compute_price
+from .services import create_reservation, validate_booking
 
 
 @client_required
@@ -16,13 +17,19 @@ def reservation_create(request):
     if request.method == "POST":
         form = ReservationForm(request.POST)
         if form.is_valid():
+            booking = form.booking_kwargs
             try:
-                reservation = create_reservation(client=request.user, **form.booking_kwargs)
+                if "confirm" not in request.POST:
+                    validate_booking(**{k: v for k, v in booking.items() if k != "participants"})
+                    quote = compute_price(booking["room"], booking["start"], booking["end"])
+                    return render(request, "reservations/reservation_confirm.html",
+                                  {"form": form, "booking": booking, "quote": quote})
+                reservation = create_reservation(client=request.user, **booking)
             except ValidationError as exc:
                 for msg in exc.messages:
                     form.add_error(None, msg)
             else:
-                messages.success(request, f"Réservation confirmée pour la salle « {reservation.room} ».")
+                messages.success(request, f"Réservation confirmée pour la salle « {reservation.room} ». Montant : {reservation.price} DT.")
                 return redirect("reservations:detail", pk=reservation.pk)
     else:
         form = ReservationForm(initial=initial_from_query(request.GET))

@@ -116,7 +116,7 @@ class BookingViewTests(TestCase):
         day = timezone.localdate() + timedelta(days=1)
         data = {"room": self.room.pk, "reservation_type": Reservation.Type.INDIVIDUAL_REVISION,
                 "date": day.isoformat(), "start_time": "10:00", "end_time": "12:00",
-                "persons": 1, "participants": ""}
+                "persons": 1, "participants": "", "confirm": "1"}
         data.update(overrides)
         return data
 
