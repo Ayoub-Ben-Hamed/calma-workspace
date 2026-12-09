@@ -125,3 +125,22 @@ def create_reservation(*, client, room, start, end, persons, reservation_type, p
         reservation_type=reservation_type, participants=participants.strip(),
         price=quote.amount, pricing_mode=quote.mode,
     )
+
+
+def can_cancel(reservation, now=None) -> bool:
+    """US16 – only confirmed, unpaid reservations that have not started yet."""
+    return (reservation.status == Reservation.Status.CONFIRMED
+            and not hasattr(reservation, "payment")
+            and reservation.start > (now or timezone.now()))
+
+
+@transaction.atomic
+def cancel_reservation(reservation, by):
+    reservation = Reservation.objects.select_for_update().get(pk=reservation.pk)
+    if reservation.client_id != by.pk:
+        raise ValidationError("Vous ne pouvez annuler que vos propres réservations.")
+    if not can_cancel(reservation):
+        raise ValidationError("Cette réservation ne peut plus être annulée (déjà commencée, payée ou annulée).")
+    reservation.status = Reservation.Status.CANCELLED
+    reservation.save(update_fields=["status"])
+    return reservation

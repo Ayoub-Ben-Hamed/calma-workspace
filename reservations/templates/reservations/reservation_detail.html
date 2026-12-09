@@ -11,6 +11,11 @@
   {% if r.participants %}<dt class="col-sm-3">Participants</dt><dd class="col-sm-9">{{ r.participants|linebreaksbr }}</dd>{% endif %}
 </dl>
 <div class="d-flex gap-2">
-  <a class="btn btn-outline-secondary" href="{% url 'rooms:search' %}">← Rechercher une salle</a>
+  <a class="btn btn-outline-secondary" href="{% url 'reservations:mine' %}">← Mes réservations</a>
+  {% if can_cancel %}
+  <form method="post" action="{% url 'reservations:cancel' r.pk %}" onsubmit="return confirm('Annuler cette réservation ?');">{% csrf_token %}
+    <button class="btn btn-outline-danger">Annuler la réservation</button>
+  </form>
+  {% endif %}
 </div>
 {% endblock %}
