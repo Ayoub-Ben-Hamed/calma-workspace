@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord · Calma{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+  <h1 class="h3 mb-0">Tableau de bord</h1>
+  <form class="d-flex gap-2 align-items-end" method="get">
+    <div><label class="form-label small mb-0">Du</label><input class="form-control" type="date" name="start" value="{{ d.start|date:'Y-m-d' }}"></div>
+    <div><label class="form-label small mb-0">Au</label><input class="form-control" type="date" name="end" value="{{ d.end|date:'Y-m-d' }}"></div>
+    <button class="btn btn-outline-dark">Afficher</button>
+  </form>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card card-body"><div class="text-muted small">Taux d'occupation</div><div class="fs-3 fw-semibold">{{ d.occupancy }} %</div><div class="small text-muted">{{ d.booked_hours }} h réservées</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card card-body"><div class="text-muted small">Chiffre d'affaires encaissé</div><div class="fs-3 fw-semibold">{{ d.revenue }} DT</div><div class="small text-muted">paiements + abonnements</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card card-body"><div class="text-muted small">Taux de présence</div><div class="fs-3 fw-semibold">{% if d.attendance is not None %}{{ d.attendance }} %{% else %}—{% endif %}</div><div class="small text-muted">réservations terminées</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card card-body"><div class="text-muted small">Réservations</div><div class="fs-3 fw-semibold">{{ d.reservations }}</div><div class="small text-muted">{{ d.cancellations }} annulation(s)</div></div></div>
+</div>
+<h2 class="h5">Occupation par salle <span class="text-muted small">(heures d'ouverture 8 h – 22 h)</span></h2>
+{% for s in d.rooms %}
+<div class="row align-items-center mb-2">
+  <div class="col-md-3 small fw-semibold">{{ s.room.name }}</div>
+  <div class="col-md-7"><div class="progress" style="height: 18px"><div class="progress-bar" style="width: {{ s.occupancy|stringformat:'s' }}%; background:#2e7d5b"></div></div></div>
+  <div class="col-md-2 small text-end">{{ s.occupancy }} % · {{ s.booked_hours }} h</div>
+</div>
+{% empty %}<p class="text-muted">Aucune salle active.</p>{% endfor %}
+{% endblock %}
