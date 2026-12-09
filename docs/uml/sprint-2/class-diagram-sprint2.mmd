@@ -1,0 +1,65 @@
+---
+title: Diagramme de classes – Sprint 2 (implémenté)
+---
+classDiagram
+  direction LR
+  class User {
+    +username
+    +email
+    +role : Role
+    +phone
+    +is_client()
+  }
+  class Room {
+    +name
+    +room_type
+    +capacity
+    +max_duration_hours
+    +buffer_minutes
+    +hourly_price
+    +daily_price
+    +is_active
+  }
+  class Equipment {
+    +name
+  }
+  class Reservation {
+    +reservation_type : Type
+    +start : datetime
+    +end : datetime
+    +persons : int
+    +participants : str
+    +status : Status
+    +created_at : datetime
+    +is_group() bool
+    +duration() timedelta
+  }
+  class Type {
+    <<enumeration>>
+    INDIVIDUAL_REVISION
+    PERSONAL_TASK
+    GROUP_REVISION
+    MEETING
+    GROUP_TRAINING
+  }
+  class Status {
+    <<enumeration>>
+    CONFIRMED
+    CANCELLED
+  }
+  class BookingService {
+    <<service>>
+    +check_type_rules(room, type, persons)
+    +check_capacity(room, persons)
+    +check_duration(room, start, end)
+    +check_not_in_past(start)
+    +conflicting_reservations(room, start, end)
+    +create_reservation(...) Reservation
+  }
+  User "1" -- "*" Reservation : client
+  Room "1" -- "*" Reservation
+  Room "*" -- "*" Equipment
+  Reservation --> Type
+  Reservation --> Status
+  BookingService ..> Reservation : crée
+  BookingService ..> Room : verrouille

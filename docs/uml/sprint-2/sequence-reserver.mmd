@@ -1,0 +1,37 @@
+---
+title: Séquence – Réserver une salle (US7 → US8, US9, US10)
+---
+sequenceDiagram
+  autonumber
+  actor C as Client
+  participant V as Vue reservation_create
+  participant F as ReservationForm
+  participant S as services.create_reservation
+  participant R as Room (verrou)
+  participant DB as Reservation (base)
+
+  C->>V: GET /reservations/nouvelle/?room=…&date=…
+  V-->>C: formulaire pré-rempli
+  C->>V: POST nature, date, heures, personnes, participants
+  V->>F: is_valid()
+  alt fin ≤ début ou champ invalide
+    F-->>V: erreurs
+    V-->>C: formulaire + messages
+  else formulaire valide
+    V->>S: create_reservation(client, salle, début, fin, …)
+    activate S
+    S->>R: select_for_update(pk)
+    S->>S: check_not_in_past, check_type_rules
+    S->>S: check_capacity, check_duration
+    S->>DB: conflicting_reservations(salle, début − battement, fin + battement)
+    DB-->>S: réservations voisines
+    alt au moins une règle violée
+      S-->>V: ValidationError [messages]
+      V-->>C: formulaire + raisons du refus
+    else toutes les règles respectées
+      S->>DB: INSERT Reservation (confirmée)
+      S-->>V: réservation
+      deactivate S
+      V-->>C: redirection → page de la réservation
+    end
+  end
