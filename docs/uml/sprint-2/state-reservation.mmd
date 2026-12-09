@@ -1,0 +1,11 @@
+---
+title: États d'une réservation
+---
+stateDiagram-v2
+  [*] --> Confirmée : create_reservation() [toutes les règles respectées]
+  Confirmée --> Payée : agent de paiement enregistre le paiement (Sprint 3)
+  Confirmée --> Annulée : client annule [avant le début, non payée] (bonus)
+  Payée --> Présente : agent de suivi marque l'arrivée (bonus)
+  Annulée --> [*]
+  Payée --> [*] : créneau terminé
+  Présente --> [*] : créneau terminé
