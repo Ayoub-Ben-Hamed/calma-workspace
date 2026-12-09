@@ -142,6 +142,23 @@ class OverlapRuleTests(TestCase):
                                persons=1, reservation_type=Reservation.Type.INDIVIDUAL_REVISION)
         self.assertEqual(Reservation.objects.count(), 1)
 
-    # FIXME #19 : le cas « fin + battement pile après la fin » n'est pas testé.
-    # C'est précisément le cas qui n'est pas détecté aujourd'hui (le battement n'est
-    # appliqué que d'un côté). Le test et le correctif sont dans l'issue #19.
+    def test_a_slot_starting_too_soon_after_the_other_one_is_refused(self):
+        # the first booking ends at 12:00 and the buffer is 15 min: a new booking
+        # starting at 12:05 leaves only 5 min of buffer and must be refused
+        with self.assertRaises(ValidationError) as ctx:
+            check_no_conflict(self.room, self.start + timedelta(hours=2, minutes=5),
+                              self.start + timedelta(hours=3, minutes=5))
+        self.assertIn("battement", ctx.exception.messages[0])
+
+    def test_a_slot_leaving_exactly_the_buffer_is_accepted(self):
+        # 10:00–12:00 then 12:15–13:15: exactly 15 min of buffer, accepted
+        check_no_conflict(self.room, self.start + timedelta(hours=2, minutes=15),
+                          self.start + timedelta(hours=3, minutes=15))
+
+    def test_creating_a_reservation_too_soon_after_another_one_is_refused(self):
+        with self.assertRaises(ValidationError):
+            create_reservation(client=self.client_user, room=self.room,
+                               start=self.start + timedelta(hours=2, minutes=5),
+                               end=self.start + timedelta(hours=3, minutes=5),
+                               persons=1, reservation_type=Reservation.Type.INDIVIDUAL_REVISION)
+        self.assertEqual(Reservation.objects.count(), 1)
