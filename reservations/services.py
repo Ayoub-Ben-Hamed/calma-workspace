@@ -92,8 +92,17 @@ def check_no_conflict(room, start, end, exclude_pk=None):
     raise ValidationError(msg)
 
 
-def validate_booking(*, room, start, end, persons, reservation_type, exclude_pk=None, now=None):
+def check_parental_authorization(client):
+    """US18 – a minor pupil needs a validated parental authorization."""
+    if client is not None and client.needs_parental_authorization:
+        raise ValidationError(
+            "Autorisation parentale requise : un élève mineur doit faire valider l'autorisation de son parent à l'accueil."
+        )
+
+
+def validate_booking(*, room, start, end, persons, reservation_type, exclude_pk=None, now=None, client=None):
     """Run every booking rule; raise ValidationError listing the problems."""
+    check_parental_authorization(client)
     if end <= start:
         raise ValidationError("L'heure de fin doit être après l'heure de début.")
     if not room.is_active:
@@ -119,7 +128,7 @@ def create_reservation(*, client, room, start, end, persons, reservation_type, p
     # Lock the room row so two simultaneous bookings of the same room are checked one after
     # the other (effective on PostgreSQL/MySQL; SQLite already serialises writes).
     room = Room.objects.select_for_update().get(pk=room.pk)
-    validate_booking(room=room, start=start, end=end, persons=persons, reservation_type=reservation_type)
+    validate_booking(room=room, start=start, end=end, persons=persons, reservation_type=reservation_type, client=client)
     quote = compute_price(room, start, end)
     reservation = Reservation.objects.create(
         client=client, room=room, start=start, end=end, persons=persons,

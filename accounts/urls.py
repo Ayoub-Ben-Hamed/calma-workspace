@@ -11,5 +11,7 @@ urlpatterns = [
     path("deconnexion/", auth_views.LogoutView.as_view(), name="logout"),
     path("profil/", views.profile, name="profile"),
     path("personnel/", views.staff_list, name="staff_list"),
+    path("autorisations/", views.authorizations, name="authorizations"),
+    path("autorisations/<int:pk>/valider/", views.validate_authorization, name="validate_authorization"),
     path("personnel/nouveau/", views.staff_create, name="staff_create"),
 ]
