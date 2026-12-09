@@ -60,6 +60,7 @@ class Command(BaseCommand):
                     user.birth_date = timezone.localdate().replace(year=timezone.localdate().year - 16)
                     user.parent_name, user.parent_phone = "Mme Masmoudi", "22 456 789"
                     user.parental_authorization_at = timezone.now()
+                    user.parental_authorization_by = User.objects.filter(username="accueil").first()
                 user.save()
         for name, kind, capacity, equipment, max_h, buffer, hourly, daily in ROOMS:
             room, _ = Room.objects.update_or_create(

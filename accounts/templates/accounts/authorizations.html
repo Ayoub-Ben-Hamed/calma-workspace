@@ -11,6 +11,6 @@
   {% empty %}<tr><td colspan="5" class="text-muted">Aucune autorisation en attente.</td></tr>{% endfor %}</tbody>
 </table>
 <h2 class="h5 mt-4">Validées</h2>
-<ul class="list-group">{% for u in done %}<li class="list-group-item">{{ u }} — validée le {{ u.parental_authorization_at|date:"d/m/Y" }} par {{ u.parental_authorization_by }}</li>
+<ul class="list-group">{% for u in done %}<li class="list-group-item">{{ u }} — validée le {{ u.parental_authorization_at|date:"d/m/Y" }} par {{ u.parental_authorization_by|default:"—" }}</li>
 {% empty %}<li class="list-group-item text-muted">Aucune.</li>{% endfor %}</ul>
 {% endblock %}
