@@ -45,6 +45,8 @@ class Reservation(models.Model):
         "tarif appliqué", max_length=10, choices=[("hourly", "À l'heure"), ("daily", "À la journée")], default="hourly"
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    # US20 – attendance marked by the front desk
+    checked_in_at = models.DateTimeField("arrivée", null=True, blank=True)
 
     class Meta:
         ordering = ["start"]

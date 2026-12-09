@@ -34,11 +34,12 @@
 {% for row in rows %}{% if row.reservations %}
 <h2 class="h6 mt-3">{{ row.room.name }}</h2>
 <table class="table table-sm planning-table">
-  <thead><tr><th style="width:9rem">Créneau</th><th>Client</th><th>Nature</th><th>Pers.</th><th>Paiement</th></tr></thead>
+  <thead><tr><th style="width:9rem">Créneau</th><th>Client</th><th>Nature</th><th>Pers.</th><th>Paiement</th><th>Présence</th></tr></thead>
   <tbody>{% for r in row.reservations %}
     <tr><td>{{ r.start|time:"H:i" }} – {{ r.end|time:"H:i" }}</td><td>{{ r.client }}{% if r.client.phone %} · {{ r.client.phone }}{% endif %}</td>
       <td>{{ r.get_reservation_type_display }}</td><td>{{ r.persons }}</td>
-      <td>{% if r.payment %}<span class="badge text-bg-success">Payée</span>{% else %}<span class="badge text-bg-warning">À encaisser · {{ r.price }} DT</span>{% endif %}</td></tr>
+      <td>{% if r.payment %}<span class="badge text-bg-success">Payée</span>{% else %}<span class="badge text-bg-warning">À encaisser · {{ r.price }} DT</span>{% endif %}</td>
+      <td>{% if r.checked_in_at %}<span class="badge text-bg-info">Arrivé {{ r.checked_in_at|time:"H:i" }}</span>{% elif is_today %}<form method="post" action="{% url 'reservations:check_in' r.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-dark">Marquer l'arrivée</button></form>{% else %}—{% endif %}</td></tr>
   {% endfor %}</tbody>
 </table>
 {% endif %}{% empty %}<p class="text-muted">Aucune salle.</p>{% endfor %}

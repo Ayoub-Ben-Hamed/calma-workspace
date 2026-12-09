@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -11,6 +12,7 @@ from accounts.models import User
 
 from .forms import ReservationForm, initial_from_query
 from .models import Reservation
+from .dashboard import build_dashboard
 from .planning import DAY_END, DAY_START, daily_planning
 from .pricing import compute_price
 from .services import can_cancel, cancel_reservation, create_reservation, validate_booking
@@ -85,4 +87,33 @@ def planning(request):
     return render(request, "reservations/planning.html", {
         "day": day, "rows": rows, "prev": day - timedelta(days=1), "next": day + timedelta(days=1),
         "hours": range(DAY_START, DAY_END), "count": sum(len(r.reservations) for r in rows),
+        "is_today": day == timezone.localdate(),
     })
+
+
+@role_required(User.Role.FRONT_DESK, User.Role.MANAGER)
+@require_POST
+def check_in(request, pk):
+    """US20 – the front desk marks that the client has arrived."""
+    reservation = get_object_or_404(Reservation, pk=pk, status=Reservation.Status.CONFIRMED)
+    if timezone.localtime(reservation.start).date() != timezone.localdate():
+        messages.error(request, "La présence se marque le jour de la réservation.")
+    elif reservation.checked_in_at is None:
+        reservation.checked_in_at = timezone.now()
+        reservation.save(update_fields=["checked_in_at"])
+        messages.success(request, f"Arrivée de {reservation.client} enregistrée.")
+    return redirect(f"{reverse('reservations:planning')}?date={timezone.localdate():%Y-%m-%d}")
+
+
+@role_required(User.Role.MANAGER)
+def dashboard(request):
+    """US20 – occupancy, revenue and attendance over a period (default: last 7 days)."""
+    today = timezone.localdate()
+    try:
+        start = date.fromisoformat(request.GET.get("start", ""))
+        end = date.fromisoformat(request.GET.get("end", ""))
+    except ValueError:
+        start, end = today - timedelta(days=6), today
+    if end < start:
+        start, end = end, start
+    return render(request, "reservations/dashboard.html", {"d": build_dashboard(start, end)})
