@@ -10,10 +10,12 @@ from accounts.decorators import role_required
 from accounts.models import User
 from reservations.models import Reservation
 
-from .forms import PaymentForm
-from .models import Payment
+from django.conf import settings
+
+from .forms import PaymentForm, SubscriptionForm
+from .models import Payment, Subscription
 from .receipt_pdf import render_receipt
-from .services import record_payment
+from .services import record_payment, sell_subscription
 
 cashier_only = role_required(User.Role.CASHIER, User.Role.MANAGER)
 
@@ -71,3 +73,23 @@ def receipt_pdf(request, pk):
     response = HttpResponse(render_receipt(payment), content_type="application/pdf")
     response["Content-Disposition"] = f'inline; filename="{payment.receipt_number}.pdf"'
     return response
+
+
+@cashier_only
+def subscriptions(request):
+    """US17 – sell a one-month subscription and list recent ones."""
+    form = SubscriptionForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            sub = sell_subscription(client=form.cleaned_data["client"], method=form.cleaned_data["method"],
+                                    cashier=request.user)
+        except ValidationError as exc:
+            form.add_error(None, exc.messages[0])
+        else:
+            messages.success(request, f"Abonnement enregistré pour {sub.client} jusqu'au {sub.end_date:%d/%m/%Y}.")
+            return redirect("billing:subscriptions")
+    return render(request, "billing/subscriptions.html", {
+        "form": form, "subs": Subscription.objects.select_related("client")[:20],
+        "price": settings.CALMA_SUBSCRIPTION_PRICE, "discount": settings.CALMA_SUBSCRIBER_DISCOUNT,
+        "today": timezone.localdate(),
+    })

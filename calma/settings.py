@@ -138,3 +138,7 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# US17 – monthly subscription
+CALMA_SUBSCRIPTION_PRICE = '60.00'   # DT per month
+CALMA_SUBSCRIBER_DISCOUNT = 20       # % off every reservation while the subscription is active
