@@ -88,3 +88,10 @@ class TestSignUpOfPupils:
         response = client.post(reverse("accounts:signup"), self.data(), follow=True)
         assert "autorisation parentale" in response.content.decode()
         assert User.objects.get(username="lina").needs_parental_authorization
+
+
+@pytest.mark.django_db
+def test_validated_list_never_shows_none(login_as, front_desk, make_user):
+    make_user("old", User.Role.PUPIL, birth_date=years_ago(15), parental_authorization_at=timezone.now())
+    html = login_as(front_desk).get(reverse("accounts:authorizations")).content.decode()
+    assert "None" not in html

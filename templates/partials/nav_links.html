@@ -4,18 +4,28 @@
 {% if user.is_authenticated %}
   {% if user.is_client %}
     <li class="nav-item"><a class="nav-link" href="{% url 'reservations:mine' %}">Mes réservations</a></li>
-  {% endif %}
-  {% if user.is_front_desk or user.is_manager %}
-    <li class="nav-item"><a class="nav-link" href="{% url 'reservations:planning' %}">Planning du jour</a></li>
-    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:authorizations' %}">Autorisations</a></li>
-  {% endif %}
-  {% if user.is_cashier or user.is_manager %}
-    <li class="nav-item"><a class="nav-link" href="{% url 'billing:to_collect' %}">Caisse</a></li>
-    <li class="nav-item"><a class="nav-link" href="{% url 'billing:subscriptions' %}">Abonnements</a></li>
-  {% endif %}
-  {% if user.is_manager %}
+  {% elif user.is_manager %}
     <li class="nav-item"><a class="nav-link" href="{% url 'reservations:dashboard' %}">Tableau de bord</a></li>
     <li class="nav-item"><a class="nav-link" href="{% url 'rooms:list' %}">Salles</a></li>
     <li class="nav-item"><a class="nav-link" href="{% url 'accounts:staff_list' %}">Personnel</a></li>
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Opérations</a>
+      <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="{% url 'reservations:planning' %}">Planning du jour</a></li>
+        <li><a class="dropdown-item" href="{% url 'accounts:authorizations' %}">Autorisations parentales</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{% url 'billing:to_collect' %}">Caisse</a></li>
+        <li><a class="dropdown-item" href="{% url 'billing:subscriptions' %}">Abonnements</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{% url 'rooms:search' %}">Rechercher une salle</a></li>
+      </ul>
+    </li>
+  {% elif user.is_front_desk %}
+    <li class="nav-item"><a class="nav-link" href="{% url 'reservations:planning' %}">Planning du jour</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:authorizations' %}">Autorisations</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'rooms:search' %}">Rechercher une salle</a></li>
+  {% elif user.is_cashier %}
+    <li class="nav-item"><a class="nav-link" href="{% url 'billing:to_collect' %}">Caisse</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'billing:subscriptions' %}">Abonnements</a></li>
   {% endif %}
 {% endif %}
