@@ -112,6 +112,3 @@ class SeedDemoTests(TestCase):
         # idempotent: running it twice does not duplicate anything
         call_command("seed_demo", verbosity=0)
         self.assertEqual(Room.objects.count(), 6)
-
-    # TODO #13 : le cas « une salle déjà réservée sur le créneau n'est pas listée »
-    # est maintenant couvert par AvailableRoomsTests (US9/US10).

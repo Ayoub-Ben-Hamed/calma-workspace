@@ -68,6 +68,11 @@ class MyReservationsTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("accounts:login"), response["Location"])
 
-    # TODO #17 : le test qui vérifie que chaque ligne affiche la salle, la nature,
-    # le créneau, le nombre de personnes et le statut n'est pas encore écrit.
-    # La tâche « US11 – Tests » reste ouverte.
+    def test_each_row_shows_the_room_the_nature_the_slot_the_persons_and_the_status(self):
+        self.book(self.client_user, 1, 10)
+        response = self.client.get(reverse("reservations:mine"))
+        self.assertContains(response, "Salle Calme 1")
+        self.assertContains(response, "Révision individuelle")
+        self.assertContains(response, "10:00 – 12:00")
+        self.assertContains(response, "<td>1</td>", html=True)
+        self.assertContains(response, "Confirmée")
