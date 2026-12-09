@@ -8,4 +8,5 @@ urlpatterns = [
     path("", views.my_reservations, name="mine"),
     path("nouvelle/", views.reservation_create, name="create"),
     path("<int:pk>/", views.reservation_detail, name="detail"),
+    path("planning/", views.planning, name="planning"),
 ]
