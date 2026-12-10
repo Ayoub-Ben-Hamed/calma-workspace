@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Page introuvable · Calma{% endblock %}
+{% block content %}
+<div class="card empty py-5" style="max-width:560px;margin:2rem auto"><i class="bi bi-signpost-split" style="font-size:3rem"></i>
+  <h1 class="h3 text-body">Page introuvable</h1><p class="mb-4">Le lien est peut-être erroné, ou cette ressource ne vous appartient pas.</p>
+  <div><a class="btn btn-calma" href="{% url 'home' %}">Retour à l'accueil</a></div></div>
+{% endblock %}

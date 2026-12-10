@@ -74,5 +74,5 @@ class MyReservationsTests(TestCase):
         self.assertContains(response, "Salle Calme 1")
         self.assertContains(response, "Révision individuelle")
         self.assertContains(response, "10:00 – 12:00")
-        self.assertContains(response, "<td>1</td>", html=True)
+        self.assertContains(response, "1 pers.")
         self.assertContains(response, "Confirmée")

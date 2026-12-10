@@ -1,21 +1,46 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load calma_ui %}
+{% block title %}Réservation n° {{ r.pk }} · Calma{% endblock %}
 {% block content %}
-<h1 class="h3">Réservation n° {{ r.pk }} <span class="badge text-bg-{% if r.status == 'confirmed' %}success{% else %}secondary{% endif %}">{{ r.get_status_display }}</span></h1>
-<dl class="row mt-3">
-  <dt class="col-sm-3">Salle</dt><dd class="col-sm-9"><a href="{% url 'rooms:detail' r.room.pk %}">{{ r.room }}</a> ({{ r.room.get_room_type_display }})</dd>
-  <dt class="col-sm-3">Nature</dt><dd class="col-sm-9">{{ r.get_reservation_type_display }}</dd>
-  <dt class="col-sm-3">Créneau</dt><dd class="col-sm-9">{{ r.start|date:"l d/m/Y" }}, {{ r.start|time:"H:i" }} – {{ r.end|time:"H:i" }}</dd>
-  <dt class="col-sm-3">Personnes</dt><dd class="col-sm-9">{{ r.persons }}</dd>
-  <dt class="col-sm-3">Prix</dt><dd class="col-sm-9"><strong>{{ r.price }} DT</strong> ({{ r.get_pricing_mode_display|lower }})</dd>
-  <dt class="col-sm-3">Paiement</dt><dd class="col-sm-9">{% if r.payment %}Payée · <a href="{% url 'billing:receipt' r.payment.pk %}">reçu {{ r.payment.receipt_number }}</a>{% else %}À régler à l'accueil{% endif %}</dd>
-  {% if r.participants %}<dt class="col-sm-3">Participants</dt><dd class="col-sm-9">{{ r.participants|linebreaksbr }}</dd>{% endif %}
-</dl>
-<div class="d-flex gap-2">
-  <a class="btn btn-outline-secondary" href="{% url 'reservations:mine' %}">← Mes réservations</a>
-  {% if can_cancel %}
-  <form method="post" action="{% url 'reservations:cancel' r.pk %}" onsubmit="return confirm('Annuler cette réservation ?');">{% csrf_token %}
-    <button class="btn btn-outline-danger">Annuler la réservation</button>
-  </form>
-  {% endif %}
+<a class="small fw-600 d-inline-block mb-3" href="{% url 'reservations:mine' %}"><i class="bi bi-arrow-left me-1"></i>Mes réservations</a>
+<div class="page-head">
+  <div><div class="eyebrow">Réservation n° {{ r.pk }}</div><h1>{{ r.room }}</h1>
+    <p class="sub">{{ r.start|date:"l d F Y" }} · {{ r.start|time:"H:i" }} – {{ r.end|time:"H:i" }}</p></div>
+  <div>{% if r.status == 'cancelled' %}<span class="status status-off fs-6">Annulée</span>{% elif r.payment %}<span class="status status-ok fs-6">Payée</span>{% else %}<span class="status status-wait fs-6">Confirmée</span>{% endif %}</div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <dl class="dl-grid">
+        <dt>Salle</dt><dd><a href="{% url 'rooms:detail' r.room.pk %}">{{ r.room }}</a> <span class="type-pill ms-1">{{ r.room.get_room_type_display }}</span></dd>
+        <dt>Nature</dt><dd><i class="bi {{ r.reservation_type|nature_icon }} me-1"></i>{{ r.get_reservation_type_display }}</dd>
+        <dt>Créneau</dt><dd class="tabular">{{ r.start|date:"d/m/Y" }}, {{ r.start|time:"H:i" }} – {{ r.end|time:"H:i" }}</dd>
+        <dt>Personnes</dt><dd>{{ r.persons }}</dd>
+        {% if r.participants %}<dt>Participants</dt><dd>{{ r.participants|linebreaksbr }}</dd>{% endif %}
+        <dt>Prix</dt><dd><strong class="tabular">{{ r.price }} DT</strong> <span class="text-muted">({{ r.get_pricing_mode_display|lower }})</span></dd>
+        <dt>Paiement</dt><dd>{% if r.payment %}Payée · <a href="{% url 'billing:receipt' r.payment.pk %}">reçu {{ r.payment.receipt_number }}</a>{% else %}À régler à l'accueil{% endif %}</dd>
+      </dl>
+      {% if can_cancel %}
+      <hr class="my-4">
+      <form method="post" action="{% url 'reservations:cancel' r.pk %}" onsubmit="return confirm('Annuler cette réservation ?');">{% csrf_token %}
+        <button class="btn btn-outline-danger"><i class="bi bi-x-circle me-1"></i>Annuler la réservation</button>
+        <span class="form-text ms-2">Possible tant que la réservation n'a pas commencé et n'est pas payée.</span>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-4">
+      <h2 class="section-title"><i class="bi bi-signpost-split"></i>Suivi</h2>
+      <ul class="rule-list">
+        <li><i class="bi bi-check-circle-fill"></i><span><strong>Réservée</strong><br><small class="text-muted">le {{ r.created_at|date:"d/m/Y à H:i" }}</small></span></li>
+        {% if r.status == 'cancelled' %}
+          <li><i class="bi bi-x-circle-fill text-secondary"></i><span><strong>Annulée</strong><br><small class="text-muted">La salle est de nouveau disponible.</small></span></li>
+        {% else %}
+          <li>{% if r.payment %}<i class="bi bi-check-circle-fill"></i>{% else %}<i class="bi bi-circle text-muted"></i>{% endif %}<span><strong>Payée</strong><br><small class="text-muted">{% if r.payment %}{{ r.payment.paid_at|date:"d/m/Y à H:i" }} · {{ r.payment.get_method_display }}{% else %}À l'accueil, avant ou à l'arrivée{% endif %}</small></span></li>
+          <li>{% if r.checked_in_at %}<i class="bi bi-check-circle-fill"></i>{% else %}<i class="bi bi-circle text-muted"></i>{% endif %}<span><strong>Arrivée</strong><br><small class="text-muted">{% if r.checked_in_at %}{{ r.checked_in_at|time:"H:i" }}{% else %}Enregistrée par l'agent de suivi{% endif %}</small></span></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
 </div>
 {% endblock %}

@@ -1,31 +1,32 @@
+{% load calma_ui %}
 {% if not user.is_authenticated or user.is_client %}
-  <li class="nav-item"><a class="nav-link" href="{% url 'rooms:search' %}">Rechercher une salle</a></li>
+  <li class="nav-item"><a class="nav-link {% nav_active 'rooms:search' 'rooms:detail' %}" href="{% url 'rooms:search' %}"><i class="bi bi-search me-1"></i>Trouver une salle</a></li>
 {% endif %}
 {% if user.is_authenticated %}
   {% if user.is_client %}
-    <li class="nav-item"><a class="nav-link" href="{% url 'reservations:mine' %}">Mes réservations</a></li>
+    <li class="nav-item"><a class="nav-link {% nav_active 'reservations:mine' 'reservations:detail' 'reservations:create' %}" href="{% url 'reservations:mine' %}"><i class="bi bi-calendar-check me-1"></i>Mes réservations</a></li>
   {% elif user.is_manager %}
-    <li class="nav-item"><a class="nav-link" href="{% url 'reservations:dashboard' %}">Tableau de bord</a></li>
-    <li class="nav-item"><a class="nav-link" href="{% url 'rooms:list' %}">Salles</a></li>
-    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:staff_list' %}">Personnel</a></li>
+    <li class="nav-item"><a class="nav-link {% nav_active 'reservations:dashboard' %}" href="{% url 'reservations:dashboard' %}"><i class="bi bi-graph-up me-1"></i>Tableau de bord</a></li>
+    <li class="nav-item"><a class="nav-link {% nav_active 'rooms:list' 'rooms:create' 'rooms:update' %}" href="{% url 'rooms:list' %}"><i class="bi bi-door-open me-1"></i>Salles</a></li>
+    <li class="nav-item"><a class="nav-link {% nav_active 'accounts:staff_list' 'accounts:staff_create' %}" href="{% url 'accounts:staff_list' %}"><i class="bi bi-person-badge me-1"></i>Personnel</a></li>
     <li class="nav-item dropdown">
-      <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Opérations</a>
+      <a class="nav-link dropdown-toggle {% nav_active 'reservations:planning' 'accounts:authorizations' 'billing:' 'rooms:search' %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-grid me-1"></i>Opérations</a>
       <ul class="dropdown-menu">
-        <li><a class="dropdown-item" href="{% url 'reservations:planning' %}">Planning du jour</a></li>
-        <li><a class="dropdown-item" href="{% url 'accounts:authorizations' %}">Autorisations parentales</a></li>
+        <li><a class="dropdown-item" href="{% url 'reservations:planning' %}"><i class="bi bi-calendar3 me-2"></i>Planning du jour</a></li>
+        <li><a class="dropdown-item" href="{% url 'accounts:authorizations' %}"><i class="bi bi-person-check me-2"></i>Autorisations parentales</a></li>
         <li><hr class="dropdown-divider"></li>
-        <li><a class="dropdown-item" href="{% url 'billing:to_collect' %}">Caisse</a></li>
-        <li><a class="dropdown-item" href="{% url 'billing:subscriptions' %}">Abonnements</a></li>
+        <li><a class="dropdown-item" href="{% url 'billing:to_collect' %}"><i class="bi bi-cash-coin me-2"></i>Caisse</a></li>
+        <li><a class="dropdown-item" href="{% url 'billing:subscriptions' %}"><i class="bi bi-stars me-2"></i>Abonnements</a></li>
         <li><hr class="dropdown-divider"></li>
-        <li><a class="dropdown-item" href="{% url 'rooms:search' %}">Rechercher une salle</a></li>
+        <li><a class="dropdown-item" href="{% url 'rooms:search' %}"><i class="bi bi-search me-2"></i>Disponibilités</a></li>
       </ul>
     </li>
   {% elif user.is_front_desk %}
-    <li class="nav-item"><a class="nav-link" href="{% url 'reservations:planning' %}">Planning du jour</a></li>
-    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:authorizations' %}">Autorisations</a></li>
-    <li class="nav-item"><a class="nav-link" href="{% url 'rooms:search' %}">Rechercher une salle</a></li>
+    <li class="nav-item"><a class="nav-link {% nav_active 'reservations:planning' %}" href="{% url 'reservations:planning' %}"><i class="bi bi-calendar3 me-1"></i>Planning du jour</a></li>
+    <li class="nav-item"><a class="nav-link {% nav_active 'accounts:authorizations' %}" href="{% url 'accounts:authorizations' %}"><i class="bi bi-person-check me-1"></i>Autorisations</a></li>
+    <li class="nav-item"><a class="nav-link {% nav_active 'rooms:search' %}" href="{% url 'rooms:search' %}"><i class="bi bi-search me-1"></i>Disponibilités</a></li>
   {% elif user.is_cashier %}
-    <li class="nav-item"><a class="nav-link" href="{% url 'billing:to_collect' %}">Caisse</a></li>
-    <li class="nav-item"><a class="nav-link" href="{% url 'billing:subscriptions' %}">Abonnements</a></li>
+    <li class="nav-item"><a class="nav-link {% nav_active 'billing:to_collect' 'billing:collect' 'billing:receipt' %}" href="{% url 'billing:to_collect' %}"><i class="bi bi-cash-coin me-1"></i>Caisse</a></li>
+    <li class="nav-item"><a class="nav-link {% nav_active 'billing:subscriptions' %}" href="{% url 'billing:subscriptions' %}"><i class="bi bi-stars me-1"></i>Abonnements</a></li>
   {% endif %}
 {% endif %}

@@ -1,16 +1,21 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load calma_ui %}
+{% block title %}Autorisations parentales · Calma{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Autorisations parentales</h1>
-<p class="text-muted">Vérifier l'identité du parent présent à l'accueil avant de valider.</p>
-<h2 class="h5">En attente</h2>
-<table class="table align-middle">
+<div class="page-head"><div><div class="eyebrow">Accueil</div><h1>Autorisations parentales</h1>
+  <p class="sub">Un élève mineur ne peut réserver qu'après validation. Vérifiez l'identité du parent présent avant de valider.</p></div></div>
+<h2 class="section-title"><i class="bi bi-hourglass-split"></i>En attente <span class="badge text-bg-light border">{{ pending|length }}</span></h2>
+<div class="table-card mb-5"><table class="table align-middle">
   <thead><tr><th>Élève</th><th>Âge</th><th>Parent</th><th>Téléphone du parent</th><th></th></tr></thead>
   <tbody>{% for u in pending %}
-    <tr><td>{{ u }}</td><td>{{ u.age|default:"?" }}</td><td>{{ u.parent_name|default:"—" }}</td><td>{{ u.parent_phone|default:"—" }}</td>
-      <td class="text-end"><form method="post" action="{% url 'accounts:validate_authorization' u.pk %}">{% csrf_token %}<button class="btn btn-sm btn-calma">Valider</button></form></td></tr>
-  {% empty %}<tr><td colspan="5" class="text-muted">Aucune autorisation en attente.</td></tr>{% endfor %}</tbody>
-</table>
-<h2 class="h5 mt-4">Validées</h2>
-<ul class="list-group">{% for u in done %}<li class="list-group-item">{{ u }} — validée le {{ u.parental_authorization_at|date:"d/m/Y" }} par {{ u.parental_authorization_by|default:"—" }}</li>
-{% empty %}<li class="list-group-item text-muted">Aucune.</li>{% endfor %}</ul>
+    <tr><td class="fw-600">{{ u }}</td><td>{% if u.age is not None %}{{ u.age }} ans{% else %}<span class="text-muted">inconnu</span>{% endif %}</td><td>{{ u.parent_name|default:"—" }}</td><td>{{ u.parent_phone|default:"—" }}</td>
+      <td class="text-end"><form method="post" action="{% url 'accounts:validate_authorization' u.pk %}">{% csrf_token %}<button class="btn btn-sm btn-calma"><i class="bi bi-check2 me-1"></i>Valider</button></form></td></tr>
+  {% empty %}<tr><td colspan="5"><div class="empty py-4"><i class="bi bi-check2-all"></i>Aucune autorisation en attente.</div></td></tr>{% endfor %}</tbody>
+</table></div>
+<h2 class="section-title"><i class="bi bi-patch-check"></i>Validées</h2>
+<div class="table-card"><table class="table align-middle">
+  <thead><tr><th>Élève</th><th>Parent</th><th>Validée le</th><th>Par</th></tr></thead>
+  <tbody>{% for u in done %}
+    <tr><td class="fw-600">{{ u }}</td><td>{{ u.parent_name|default:"—" }}</td><td>{{ u.parental_authorization_at|date:"d/m/Y" }}</td><td>{{ u.parental_authorization_by|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="text-muted">Aucune.</td></tr>{% endfor %}</tbody>
+</table></div>
 {% endblock %}

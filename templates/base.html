@@ -1,29 +1,46 @@
-{% load static %}<!doctype html>
+{% load static calma_ui %}<!doctype html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Calma WorkSpace{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
   <link href="{% static 'css/calma.css' %}" rel="stylesheet">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-calma mb-4">
+<nav class="navbar navbar-expand-lg calma-nav">
   <div class="container">
-    <a class="navbar-brand fw-semibold" href="{% url 'home' %}">Calma WorkSpace</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+    <a class="navbar-brand" href="{% url 'home' %}"><span class="brand-mark"><i class="bi bi-flower3"></i></span>Calma WorkSpace</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse" id="nav">
-      <ul class="navbar-nav me-auto">{% block nav_links %}{% include "partials/nav_links.html" %}{% endblock %}</ul>
-      <ul class="navbar-nav">{% include "partials/nav_user.html" %}</ul>
+      <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1">{% include "partials/nav_links.html" %}</ul>
+      <ul class="navbar-nav align-items-lg-center gap-lg-2">{% include "partials/nav_user.html" %}</ul>
     </div>
   </div>
 </nav>
-<main class="container pb-5">
-  {% for message in messages %}
-    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}" role="alert">{{ message }}</div>
-  {% endfor %}
+<main class="container py-4 py-lg-5">
+  {% if messages %}
+  <div class="mb-4">
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+        <i class="bi {% if message.tags == 'success' %}bi-check-circle{% elif message.tags == 'error' %}bi-x-octagon{% elif message.tags == 'warning' %}bi-exclamation-triangle{% else %}bi-info-circle{% endif %}"></i>
+        <div>{{ message }}</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
   {% block content %}{% endblock %}
 </main>
+<footer class="calma-footer no-print">
+  <div class="container d-flex flex-wrap justify-content-between gap-2">
+    <span><strong>Calma WorkSpace</strong> · Centre de travail et de révision</span>
+    <span>Projet Scrum · ISIMS · Méthodes agiles 2026-2027</span>
+  </div>
+</footer>
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

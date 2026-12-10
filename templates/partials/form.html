@@ -1,11 +1,25 @@
-{% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+{% load calma_ui %}
+{% if form.non_field_errors %}
+  <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-octagon"></i>
+    <div>{% if form.non_field_errors|length > 1 %}<strong>La demande ne respecte pas les règles :</strong><ul>{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% else %}{{ form.non_field_errors.0 }}{% endif %}</div>
+  </div>
+{% endif %}
 {% for field in form %}
   {% if field.is_hidden %}{{ field }}{% else %}
   <div class="mb-3">
-    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-    {{ field }}
+    {% if field|is_checkbox %}
+      <div class="form-check form-switch">{{ field|bs }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+    {% elif field|is_multi_checkbox %}
+      <label class="form-label d-block">{{ field.label }}</label>
+      <div class="form-check-inline-list">
+        {% for opt in field %}<div class="chip-check">{{ opt.tag }}<label for="{{ opt.id_for_label }}"><i class="bi bi-check2"></i>{{ opt.choice_label }}</label></div>{% endfor %}
+      </div>
+    {% else %}
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="text-muted fw-normal">(facultatif)</span>{% endif %}</label>
+      {{ field|bs }}
+    {% endif %}
     {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
-    {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    {% for e in field.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ e }}</div>{% endfor %}
   </div>
   {% endif %}
 {% endfor %}

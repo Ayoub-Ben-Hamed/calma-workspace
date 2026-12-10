@@ -1,28 +1,43 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load calma_ui %}
 {% block title %}Confirmer · Calma{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-lg-7">
-  <h1 class="h3 mb-3">Récapitulatif</h1>
-  <div class="card mb-3"><div class="card-body">
-    <dl class="row mb-0">
-      <dt class="col-sm-4">Salle</dt><dd class="col-sm-8">{{ booking.room }} ({{ booking.room.get_room_type_display }})</dd>
-      <dt class="col-sm-4">Créneau</dt><dd class="col-sm-8">{{ booking.start|date:"l d/m/Y" }}, {{ booking.start|time:"H:i" }} – {{ booking.end|time:"H:i" }}</dd>
-      <dt class="col-sm-4">Personnes</dt><dd class="col-sm-8">{{ booking.persons }}</dd>
-    </dl>
-  </div></div>
-  <div class="card mb-3"><div class="card-body">
-    <h2 class="h6">Prix</h2>
-    <table class="table table-sm mb-2">
-      <tr class="{% if quote.mode == 'hourly' %}table-success fw-semibold{% endif %}"><td>À l'heure</td><td>{{ quote.hours }} h commencée(s) × {{ booking.room.hourly_price }} DT</td><td class="text-end">{{ quote.hourly_total }} DT</td></tr>
-      <tr class="{% if quote.mode == 'daily' %}table-success fw-semibold{% endif %}"><td>À la journée</td><td>{{ quote.days }} jour(s) × {{ booking.room.daily_price }} DT</td><td class="text-end">{{ quote.daily_total }} DT</td></tr>
-    </table>
-    {% if quote.discount_percent %}<p class="mb-1">Remise abonné : −{{ quote.discount_percent }} % sur {{ quote.base_amount }} DT</p>{% endif %}
-    <p class="mb-0">Tarif le plus avantageux appliqué ({{ quote.mode_label }}) : <strong class="fs-5">{{ quote.amount }} DT</strong></p>
-  </div></div>
-  <form method="post">{% csrf_token %}
-    {% for field in form %}<input type="hidden" name="{{ field.html_name }}" value="{{ field.value|default_if_none:'' }}">{% endfor %}
-    <button class="btn btn-calma" name="confirm" value="1">Confirmer la réservation</button>
-    <button class="btn btn-link" formaction="{% url 'reservations:create' %}" formmethod="get">Modifier</button>
-  </form>
-</div></div>
+<div class="page-head"><div><div class="eyebrow">Étape 2 sur 2 · Récapitulatif</div><h1>Vérifiez et confirmez</h1>
+  <p class="sub"><i class="bi bi-check2-circle text-success me-1"></i>Toutes les règles sont respectées : la salle est libre, battement compris.</p></div></div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-4 h-100">
+      <h2 class="section-title"><i class="bi bi-door-open"></i>Votre réservation</h2>
+      <dl class="dl-grid">
+        <dt>Salle</dt><dd>{{ booking.room }} <span class="type-pill ms-1">{{ booking.room.get_room_type_display }}</span></dd>
+        <dt>Nature</dt><dd><i class="bi {{ booking.reservation_type|nature_icon }} me-1"></i>{{ nature_label }}</dd>
+        <dt>Date</dt><dd>{{ booking.start|date:"l d F Y" }}</dd>
+        <dt>Créneau</dt><dd class="tabular">{{ booking.start|time:"H:i" }} – {{ booking.end|time:"H:i" }} <span class="text-muted">· {{ duration_label }}</span></dd>
+        <dt>Personnes</dt><dd>{{ booking.persons }}</dd>
+        {% if booking.participants %}<dt>Participants</dt><dd>{{ booking.participants|linebreaksbr }}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-4">
+      <h2 class="section-title"><i class="bi bi-calculator"></i>Prix</h2>
+      <div class="price-option mb-2 {% if quote.mode == 'hourly' %}best{% endif %}">
+        <div><div class="fw-600">À l'heure</div><small class="text-muted">{{ quote.hours }} h commencée(s) × {{ booking.room.hourly_price }} DT</small></div>
+        <div class="fw-bold tabular">{{ quote.hourly_total }} DT</div>
+      </div>
+      <div class="price-option mb-3 {% if quote.mode == 'daily' %}best{% endif %}">
+        <div><div class="fw-600">À la journée</div><small class="text-muted">{{ quote.days }} jour(s) × {{ booking.room.daily_price }} DT</small></div>
+        <div class="fw-bold tabular">{{ quote.daily_total }} DT</div>
+      </div>
+      {% if quote.discount_percent %}<div class="alert alert-success py-2 mb-3"><i class="bi bi-stars"></i><div>Remise abonné : −{{ quote.discount_percent }} % sur {{ quote.base_amount }} DT</div></div>{% endif %}
+      <div class="text-muted small">Total — tarif le plus avantageux ({{ quote.mode_label }})</div>
+      <div class="price-total tabular text-nowrap">{{ quote.amount }} DT</div>
+      <div class="form-text">À régler à l'accueil ; un reçu vous sera remis.</div>
+      <form method="post" class="mt-4">{% csrf_token %}
+        {% for field in form %}<input type="hidden" name="{{ field.html_name }}" value="{{ field.value|default_if_none:'' }}">{% endfor %}
+        <button class="btn btn-calma w-100 py-2" name="confirm" value="1"><i class="bi bi-check2 me-1"></i>Confirmer la réservation</button>
+        <button class="btn btn-link w-100 mt-1" formaction="{% url 'reservations:create' %}" formmethod="get"><i class="bi bi-arrow-left me-1"></i>Modifier</button>
+      </form>
+    </div>
+  </div>
+</div>
 {% endblock %}

@@ -1,12 +1,54 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load calma_ui %}
 {% block title %}Inscription · Calma{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-md-6">
-  <h1 class="h3 mb-3">Créer un compte</h1>
-  <form method="post" class="card card-body calma-form">{% csrf_token %}
-    {% include "partials/form.html" %}
-    <button class="btn btn-calma">Créer mon compte</button>
-  </form>
-  <p class="mt-3">Déjà inscrit ? <a href="{% url 'accounts:login' %}">Se connecter</a></p>
-</div></div>
+<div class="card auth-wrap p-0">
+  {% include "accounts/_auth_side.html" %}
+  <div class="auth-main">
+    <h1 class="h3 mb-1">Créer un compte</h1>
+    <p class="text-muted mb-4">Choisissez votre profil, puis réservez votre première salle.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger"><i class="bi bi-x-octagon"></i><div>{{ form.non_field_errors.0 }}</div></div>{% endif %}
+      <label class="form-label">Je suis…</label>
+      <div class="choice-grid mb-3" style="grid-template-columns:repeat(2,1fr)">
+        {% for opt in form.role %}
+          <div class="choice">{{ opt.tag }}<label for="{{ opt.id_for_label }}">
+            <i class="bi {% if opt.data.value == 'student' %}bi-backpack{% elif opt.data.value == 'pupil' %}bi-pencil{% elif opt.data.value == 'developer' %}bi-code-slash{% else %}bi-briefcase{% endif %}"></i>
+            <span class="fw-600">{{ opt.choice_label }}</span></label></div>
+        {% endfor %}
+      </div>
+      {% for e in form.role.errors %}<div class="field-error mb-2"><i class="bi bi-exclamation-circle"></i>{{ e }}</div>{% endfor %}
+      <div class="row g-3">
+        <div class="col-sm-6">{% include "accounts/_field.html" with field=form.first_name %}</div>
+        <div class="col-sm-6">{% include "accounts/_field.html" with field=form.last_name %}</div>
+        <div class="col-sm-6">{% include "accounts/_field.html" with field=form.username no_help=1 %}</div>
+        <div class="col-sm-6">{% include "accounts/_field.html" with field=form.phone %}</div>
+        <div class="col-12">{% include "accounts/_field.html" with field=form.email %}</div>
+      </div>
+      <div id="pupil-fields" class="p-3 rounded-3 mt-3" style="background:var(--calma-amber-soft)">
+        <div class="small fw-600 mb-2" style="color:var(--calma-amber)"><i class="bi bi-shield-check me-1"></i>Élève : une autorisation parentale est demandée aux mineurs</div>
+        <div class="row g-3">
+          <div class="col-sm-4">{% include "accounts/_field.html" with field=form.birth_date %}</div>
+          <div class="col-sm-4">{% include "accounts/_field.html" with field=form.parent_name %}</div>
+          <div class="col-sm-4">{% include "accounts/_field.html" with field=form.parent_phone %}</div>
+        </div>
+      </div>
+      <div class="row g-3 mt-1">
+        <div class="col-sm-6">{% include "accounts/_field.html" with field=form.password1 no_help=1 %}</div>
+        <div class="col-sm-6">{% include "accounts/_field.html" with field=form.password2 no_help=1 %}</div>
+        <div class="col-12"><div class="form-text"><i class="bi bi-info-circle me-1"></i>8 caractères minimum, pas uniquement des chiffres, différent de votre nom.</div></div>
+      </div>
+      <button class="btn btn-calma w-100 py-2 mt-4">Créer mon compte</button>
+    </form>
+    <p class="mt-4 mb-0 text-center text-muted">Déjà inscrit ? <a class="fw-600" href="{% url 'accounts:login' %}">Se connecter</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (() => {
+    const box = document.getElementById('pupil-fields');
+    const sync = () => { const r = document.querySelector('input[name=role]:checked'); box.style.display = (r && r.value === 'pupil') ? '' : 'none'; };
+    document.querySelectorAll('input[name=role]').forEach(i => i.addEventListener('change', sync)); sync();
+  })();
+</script>
 {% endblock %}

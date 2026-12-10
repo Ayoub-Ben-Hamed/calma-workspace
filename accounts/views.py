@@ -27,8 +27,10 @@ def signup(request):
 
 @login_required
 def profile(request):
-    """US2 – the logged-in user sees their own profile."""
-    return render(request, "accounts/profile.html")
+    """US2 – the logged-in user sees their own profile (and, for a client, subscription / authorization)."""
+    from billing.services import active_subscription
+
+    return render(request, "accounts/profile.html", {"subscription": active_subscription(request.user)})
 
 
 @role_required(User.Role.MANAGER)

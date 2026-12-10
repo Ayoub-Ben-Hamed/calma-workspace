@@ -1,9 +1,122 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load calma_ui %}
+{% block title %}Calma WorkSpace · Réservation de salles{% endblock %}
 {% block content %}
-<div class="p-5 bg-light rounded-3">
-  <h1 class="display-6">Bienvenue à Calma WorkSpace</h1>
-  <p class="lead">Réservez une salle calme et équipée pour réviser, travailler seul ou à plusieurs, tenir une réunion ou suivre une formation.</p>
-  <a class="btn btn-calma btn-lg" href="{% url 'rooms:search' %}">Trouver une salle</a>
-  <a class="btn btn-outline-calma btn-lg" href="{% url 'accounts:signup' %}">Créer un compte</a>
+{% if not user.is_authenticated or user.is_client %}
+<section class="hero mb-5">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-6">
+      <div class="eyebrow mb-2">Centre de travail et de révision</div>
+      <h1 class="mb-3">{% if user.is_authenticated %}Bonjour {{ user.first_name|default:user.username }}, où travaillez-vous aujourd'hui ?{% else %}Une salle calme, au bon moment.{% endif %}</h1>
+      <p class="mb-0">Réviser seul ou à plusieurs, tenir une réunion, suivre une formation : trouvez une salle libre et équipée, réservez en une minute, payez à l'accueil.</p>
+    </div>
+    <div class="col-lg-6">
+      <form class="hero-search" method="get" action="{% url 'rooms:search' %}">
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label" for="{{ search_form.date.id_for_label }}">Date</label>{{ search_form.date|bs }}</div>
+          <div class="col-6"><label class="form-label" for="{{ search_form.persons.id_for_label }}">Personnes</label>{{ search_form.persons|bs }}</div>
+          <div class="col-6"><label class="form-label" for="{{ search_form.start_time.id_for_label }}">Début</label>{{ search_form.start_time|bs }}</div>
+          <div class="col-6"><label class="form-label" for="{{ search_form.end_time.id_for_label }}">Fin</label>{{ search_form.end_time|bs }}</div>
+          <div class="col-12 mt-3"><button class="btn btn-calma w-100 py-2"><i class="bi bi-search me-2"></i>Voir les salles disponibles</button></div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if user.is_authenticated and user.is_client %}
+<div class="row g-4 mb-5">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="section-title mb-0"><i class="bi bi-calendar-check"></i>Mes prochaines réservations</h2>
+      <a class="small fw-600" href="{% url 'reservations:mine' %}">Tout voir <i class="bi bi-arrow-right"></i></a></div>
+    {% for r in upcoming %}
+      <a class="card resa mb-2 text-reset text-decoration-none" href="{% url 'reservations:detail' r.pk %}">
+        <div class="date-tile"><div class="d">{{ r.start|date:"d" }}</div><div class="m">{{ r.start|date:"M" }}</div></div>
+        <div><div class="fw-600">{{ r.room }}</div><div class="text-muted small"><i class="bi bi-clock me-1"></i>{{ r.start|time:"H:i" }} – {{ r.end|time:"H:i" }} · <i class="bi {{ r.reservation_type|nature_icon }} me-1"></i>{{ r.get_reservation_type_display }}</div></div>
+        <div class="text-end"><div class="fw-600 tabular">{{ r.price }} DT</div>{% if r.payment %}<span class="status status-ok">Payée</span>{% else %}<span class="status status-wait">À régler</span>{% endif %}</div>
+      </a>
+    {% empty %}
+      <div class="card empty"><i class="bi bi-calendar2-plus"></i>Aucune réservation à venir.<div class="mt-3"><a class="btn btn-calma" href="{% url 'rooms:search' %}">Trouver une salle</a></div></div>
+    {% endfor %}
+  </div>
+  <div class="col-lg-4">
+    <div class="card p-4 h-100">
+      {% if subscription %}
+        <div class="eyebrow mb-2"><i class="bi bi-stars me-1"></i>Abonné</div>
+        <h3 class="h5">−20 % sur vos réservations</h3>
+        <p class="text-muted mb-0">Votre abonnement est actif jusqu'au <strong>{{ subscription.end_date|date:"d F Y" }}</strong>.</p>
+      {% elif user.needs_parental_authorization %}
+        <div class="eyebrow mb-2 text-warning"><i class="bi bi-exclamation-triangle me-1"></i>Action requise</div>
+        <h3 class="h5">Autorisation parentale</h3>
+        <p class="text-muted mb-0">Passez à l'accueil avec votre parent pour la faire valider. Vous pourrez ensuite réserver.</p>
+      {% else %}
+        <div class="eyebrow mb-2"><i class="bi bi-stars me-1"></i>Abonnement mensuel</div>
+        <h3 class="h5">Vous venez souvent ?</h3>
+        <p class="text-muted mb-0">Avec l'abonnement, chaque réservation est 20 % moins chère pendant un mois. Demandez-le à la caisse.</p>
+      {% endif %}
+    </div>
+  </div>
 </div>
+{% endif %}
+
+{% if user.is_authenticated and not user.is_client %}
+<div class="page-head">
+  <div><div class="eyebrow">{{ user.get_role_display }}</div><h1>Bonjour {{ user.first_name|default:user.username }}</h1><p class="sub">{% now "l j F Y" %} · voici l'essentiel de la journée.</p></div>
+</div>
+<div class="row g-3 mb-4">
+  {% if kpi %}
+    <div class="col-6 col-lg-3"><div class="card stat"><div class="label"><i class="bi bi-pie-chart"></i>Occupation prévue (7 j)</div><div class="value">{{ kpi.occupancy }} %</div><div class="hint">{{ kpi.booked_hours }} h déjà réservées</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat"><div class="label"><i class="bi bi-cash-stack"></i>Encaissé (7 derniers jours)</div><div class="value tabular">{{ revenue_7d }} DT</div><div class="hint">paiements + abonnements</div></div></div>
+  {% endif %}
+  {% if today_count is not None %}
+    <div class="col-6 col-lg-3"><div class="card stat"><div class="label"><i class="bi bi-calendar3"></i>Réservations aujourd'hui</div><div class="value">{{ today_count }}</div><div class="hint">{{ to_arrive }} client(s) encore attendu(s)</div></div></div>
+    {% if not kpi %}<div class="col-6 col-lg-3"><div class="card stat"><div class="label"><i class="bi bi-person-check"></i>Autorisations en attente</div><div class="value">{{ pending_auth }}</div><div class="hint">élèves mineurs</div></div></div>{% endif %}
+  {% endif %}
+  {% if unpaid_count is not None %}
+    <div class="col-6 col-lg-3"><div class="card stat"><div class="label"><i class="bi bi-hourglass-split"></i>À encaisser</div><div class="value">{{ unpaid_count }}</div><div class="hint tabular">{{ unpaid_total }} DT au total</div></div></div>
+    {% if not kpi %}<div class="col-6 col-lg-3"><div class="card stat"><div class="label"><i class="bi bi-receipt"></i>Encaissé aujourd'hui</div><div class="value tabular">{{ paid_today }} DT</div><div class="hint">reçus émis</div></div></div>{% endif %}
+  {% endif %}
+</div>
+<h2 class="section-title"><i class="bi bi-lightning-charge"></i>Accès rapides</h2>
+<div class="row g-3 mb-5">
+  {% if user.is_manager %}
+    <div class="col-md-4"><a class="card quick" href="{% url 'rooms:create' %}"><span class="ic"><i class="bi bi-plus-lg"></i></span><span><span class="fw-600 d-block">Nouvelle salle</span><small class="text-muted">Type, capacité, équipements, tarifs</small></span></a></div>
+    <div class="col-md-4"><a class="card quick" href="{% url 'accounts:staff_create' %}"><span class="ic"><i class="bi bi-person-plus"></i></span><span><span class="fw-600 d-block">Compte du personnel</span><small class="text-muted">Agent de suivi ou de paiement</small></span></a></div>
+    <div class="col-md-4"><a class="card quick" href="{% url 'reservations:dashboard' %}"><span class="ic"><i class="bi bi-graph-up"></i></span><span><span class="fw-600 d-block">Tableau de bord</span><small class="text-muted">Occupation, CA, présences</small></span></a></div>
+  {% endif %}
+  {% if user.is_front_desk or user.is_manager %}
+    <div class="col-md-4"><a class="card quick" href="{% url 'reservations:planning' %}"><span class="ic"><i class="bi bi-calendar3"></i></span><span><span class="fw-600 d-block">Planning du jour</span><small class="text-muted">Arrivées et paiements</small></span></a></div>
+    <div class="col-md-4"><a class="card quick" href="{% url 'accounts:authorizations' %}"><span class="ic"><i class="bi bi-person-check"></i></span><span><span class="fw-600 d-block">Autorisations parentales</span><small class="text-muted">{{ pending_auth }} en attente</small></span></a></div>
+  {% endif %}
+  {% if user.is_cashier or user.is_manager %}
+    <div class="col-md-4"><a class="card quick" href="{% url 'billing:to_collect' %}"><span class="ic"><i class="bi bi-cash-coin"></i></span><span><span class="fw-600 d-block">Caisse</span><small class="text-muted">Encaisser et émettre les reçus</small></span></a></div>
+    <div class="col-md-4"><a class="card quick" href="{% url 'billing:subscriptions' %}"><span class="ic"><i class="bi bi-stars"></i></span><span><span class="fw-600 d-block">Abonnements</span><small class="text-muted">Un mois, −20 %</small></span></a></div>
+  {% endif %}
+  {% if user.is_front_desk %}
+    <div class="col-md-4"><a class="card quick" href="{% url 'rooms:search' %}"><span class="ic"><i class="bi bi-search"></i></span><span><span class="fw-600 d-block">Disponibilités</span><small class="text-muted">Orienter un client sans réservation</small></span></a></div>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if not user.is_authenticated %}
+<section class="row g-4 mb-5">
+  <div class="col-lg-4"><div class="step"><span class="num">1</span><div><h3 class="h6 fw-bold mb-1">Cherchez</h3><p class="text-muted mb-0">Date, créneau et nombre de personnes : seules les salles libres et assez grandes s'affichent.</p></div></div></div>
+  <div class="col-lg-4"><div class="step"><span class="num">2</span><div><h3 class="h6 fw-bold mb-1">Réservez</h3><p class="text-muted mb-0">Seul ou en groupe, selon la nature : révision, tâche personnelle, réunion ou formation.</p></div></div></div>
+  <div class="col-lg-4"><div class="step"><span class="num">3</span><div><h3 class="h6 fw-bold mb-1">Payez à l'accueil</h3><p class="text-muted mb-0">Le meilleur tarif (heure ou journée) est calculé d'avance ; un reçu vous est remis.</p></div></div></div>
+</section>
+{% endif %}
+
+{% if not user.is_authenticated or user.is_client %}
+<h2 class="section-title"><i class="bi bi-door-open"></i>Nos espaces</h2>
+<div class="row g-3">
+  {% for rt in room_types %}
+  <div class="col-sm-6 col-lg-3"><div class="card room-type">
+    <div class="ic"><i class="bi {{ rt.room_type|room_icon }}"></i></div>
+    <h3 class="h6 fw-bold mb-1">{{ rt.label }}</h3>
+    <div class="text-muted small mb-2">{{ rt.n }} salle{{ rt.n|pluralize }} · jusqu'à {{ rt.cap }} pers.</div>
+    <div class="small">à partir de <strong class="tabular">{{ rt.price }} DT</strong> / h</div>
+  </div></div>
+  {% empty %}<div class="col-12"><div class="card empty"><i class="bi bi-door-closed"></i>Aucune salle n'est encore configurée.</div></div>{% endfor %}
+</div>
+{% endif %}
 {% endblock %}

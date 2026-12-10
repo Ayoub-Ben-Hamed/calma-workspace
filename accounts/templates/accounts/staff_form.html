@@ -1,10 +1,12 @@
 {% extends "base.html" %}
+{% block title %}Nouveau compte · Calma{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-md-6">
-  <h1 class="h3 mb-3">Nouveau compte du personnel</h1>
-  <form method="post" class="card card-body calma-form">{% csrf_token %}
+<a class="small fw-600 d-inline-block mb-3" href="{% url 'accounts:staff_list' %}"><i class="bi bi-arrow-left me-1"></i>Personnel</a>
+<div class="row justify-content-center"><div class="col-lg-7">
+  <div class="page-head"><div><div class="eyebrow">Gestion</div><h1>Nouveau compte du personnel</h1></div></div>
+  <form method="post" class="card p-4" novalidate>{% csrf_token %}
     {% include "partials/form.html" %}
-    <button class="btn btn-calma">Créer le compte</button>
+    <button class="btn btn-calma py-2"><i class="bi bi-person-plus me-1"></i>Créer le compte</button>
   </form>
 </div></div>
 {% endblock %}
