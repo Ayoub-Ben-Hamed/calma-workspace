@@ -15,3 +15,4 @@ class SubscriptionForm(forms.Form):
         super().__init__(*args, **kwargs)
         from accounts.models import User
         self.fields["client"].queryset = User.objects.filter(role__in=User.CLIENT_ROLES).order_by("last_name", "username")
+        self.fields["client"].empty_label = "Choisir un client…"

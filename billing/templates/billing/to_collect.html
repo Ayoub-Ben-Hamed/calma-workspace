@@ -1,24 +1,29 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load calma_ui %}
 {% block title %}Caisse · Calma{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Réservations à encaisser</h1>
-<form class="row g-2 mb-3" method="get">
-  <div class="col-sm-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Rechercher un client (nom ou identifiant)"></div>
-  <div class="col-auto"><button class="btn btn-outline-dark">Rechercher</button></div>
-</form>
-<div class="table-responsive"><table class="table align-middle">
+<div class="page-head">
+  <div><div class="eyebrow">Caisse</div><h1>Réservations à encaisser</h1><p class="sub">Réservations confirmées et non payées, à partir d'aujourd'hui.</p></div>
+  <form class="d-flex gap-2" method="get">
+    <div class="input-group"><span class="input-group-text bg-white"><i class="bi bi-search"></i></span><input class="form-control" name="q" value="{{ q }}" placeholder="Client (nom ou identifiant)"></div>
+    {% if q %}<a class="btn btn-soft" href="?">Effacer</a>{% endif %}
+  </form>
+</div>
+<div class="table-card mb-5"><table class="table table-hover align-middle">
   <thead><tr><th>Date</th><th>Créneau</th><th>Client</th><th>Salle</th><th>Nature</th><th class="text-end">Montant</th><th></th></tr></thead>
   <tbody>
   {% for r in unpaid %}
-    <tr><td>{{ r.start|date:"D d/m" }}</td><td>{{ r.start|time:"H:i" }} – {{ r.end|time:"H:i" }}</td><td>{{ r.client }}</td><td>{{ r.room }}</td>
-      <td>{{ r.get_reservation_type_display }}</td><td class="text-end fw-semibold">{{ r.price }} DT</td>
-      <td class="text-end"><a class="btn btn-sm btn-calma" href="{% url 'billing:collect' r.pk %}">Encaisser</a></td></tr>
-  {% empty %}<tr><td colspan="7" class="text-muted">Aucune réservation à encaisser.</td></tr>{% endfor %}
+    <tr><td class="fw-600">{{ r.start|date:"D d/m" }}</td><td class="tabular">{{ r.start|time:"H:i" }} – {{ r.end|time:"H:i" }}</td><td>{{ r.client }}</td><td>{{ r.room }}</td>
+      <td><span class="type-pill"><i class="bi {{ r.reservation_type|nature_icon }}"></i>{{ r.get_reservation_type_display }}</span></td>
+      <td class="text-end fw-bold tabular">{{ r.price }} DT</td>
+      <td class="text-end"><a class="btn btn-sm btn-calma" href="{% url 'billing:collect' r.pk %}"><i class="bi bi-cash me-1"></i>Encaisser</a></td></tr>
+  {% empty %}<tr><td colspan="7"><div class="empty py-4"><i class="bi bi-check2-all"></i>Aucune réservation à encaisser.</div></td></tr>{% endfor %}
   </tbody>
 </table></div>
-<h2 class="h5 mt-4">Derniers paiements</h2>
-<ul class="list-group">
-  {% for p in recent %}<li class="list-group-item d-flex justify-content-between"><span><a href="{% url 'billing:receipt' p.pk %}">{{ p.receipt_number }}</a> · {{ p.reservation.client }} · {{ p.reservation.room }}</span><span>{{ p.amount }} DT · {{ p.get_method_display }}</span></li>
-  {% empty %}<li class="list-group-item text-muted">Aucun paiement.</li>{% endfor %}
-</ul>
+<h2 class="section-title"><i class="bi bi-receipt"></i>Derniers paiements</h2>
+<div class="table-card"><table class="table align-middle">
+  <thead><tr><th>Reçu</th><th>Client</th><th>Salle</th><th>Mode</th><th class="text-end">Montant</th></tr></thead>
+  <tbody>{% for p in recent %}
+    <tr><td><a class="fw-600" href="{% url 'billing:receipt' p.pk %}">{{ p.receipt_number }}</a></td><td>{{ p.reservation.client }}</td><td>{{ p.reservation.room }}</td><td>{{ p.get_method_display }}</td><td class="text-end tabular">{{ p.amount }} DT</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-muted">Aucun paiement.</td></tr>{% endfor %}</tbody>
+</table></div>
 {% endblock %}

@@ -60,6 +60,17 @@ def room_toggle(request, pk):
     return redirect("rooms:list")
 
 
+def suggested_nature(room, persons):
+    """Pre-select a booking nature that fits the room type and the group size."""
+    from reservations.models import Reservation
+
+    T = Reservation.Type
+    if persons == 1 and room.room_type in Reservation.COMPATIBLE_ROOMS[T.INDIVIDUAL_REVISION]:
+        return T.INDIVIDUAL_REVISION
+    return {Room.Type.GROUP: T.GROUP_REVISION, Room.Type.MEETING: T.MEETING,
+            Room.Type.TRAINING: T.GROUP_TRAINING}.get(room.room_type, T.INDIVIDUAL_REVISION)
+
+
 def search(request):
     """US7 – search the rooms available for a date, a slot and a number of persons."""
     form = AvailabilitySearchForm(request.GET or None)
@@ -68,5 +79,7 @@ def search(request):
         d = form.cleaned_data
         start, end = make_slot(d["date"], d["start_time"], d["end_time"])
         results = list(available_rooms(start, end, d["persons"]))
-        slot = {"start": start, "end": end, "persons": d["persons"]}
+        for room in results:
+            room.suggested_type = suggested_nature(room, d["persons"])
+        slot = {"start": start, "end": end, "persons": d["persons"], "hours": (end - start).total_seconds() / 3600}
     return render(request, "rooms/search.html", {"form": form, "results": results, "slot": slot})

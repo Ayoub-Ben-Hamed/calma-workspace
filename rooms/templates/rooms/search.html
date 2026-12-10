@@ -1,35 +1,57 @@
-{% extends "base.html" %}
-{% block title %}Rechercher une salle · Calma{% endblock %}
+{% extends "base.html" %}{% load calma_ui %}
+{% block title %}Trouver une salle · Calma{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Rechercher une salle disponible</h1>
-<form method="get" class="row g-2 align-items-end calma-form mb-4">
-  {% for field in form %}
-  <div class="col-sm-6 col-md">
-    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
-    {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+<div class="page-head"><div><div class="eyebrow">Disponibilités</div><h1>Trouver une salle</h1>
+  <p class="sub">Seules les salles libres sur tout le créneau, temps de battement compris, et assez grandes pour votre groupe s'affichent.</p></div></div>
+
+<form method="get" class="card filter-bar mb-4" novalidate>
+  <div class="row g-3 align-items-end">
+    <div class="col-sm-6 col-lg-3"><label class="form-label" for="{{ form.date.id_for_label }}"><i class="bi bi-calendar3 me-1"></i>Date</label>{{ form.date|bs }}</div>
+    <div class="col-6 col-lg-2"><label class="form-label" for="{{ form.start_time.id_for_label }}"><i class="bi bi-clock me-1"></i>Début</label>{{ form.start_time|bs }}</div>
+    <div class="col-6 col-lg-2"><label class="form-label" for="{{ form.end_time.id_for_label }}"><i class="bi bi-clock-history me-1"></i>Fin</label>{{ form.end_time|bs }}</div>
+    <div class="col-sm-6 col-lg-2"><label class="form-label" for="{{ form.persons.id_for_label }}"><i class="bi bi-people me-1"></i>Personnes</label>{{ form.persons|bs }}</div>
+    <div class="col-lg-3"><button class="btn btn-calma w-100 py-2"><i class="bi bi-search me-2"></i>Rechercher</button></div>
   </div>
-  {% endfor %}
-  <div class="col-md-auto"><button class="btn btn-calma w-100">Rechercher</button></div>
+  {% if form.non_field_errors or form.errors %}
+    <div class="mt-3">
+      {% for e in form.non_field_errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ e }}</div>{% endfor %}
+      {% for f in form %}{% for e in f.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ f.label }} : {{ e }}</div>{% endfor %}{% endfor %}
+    </div>
+  {% endif %}
 </form>
-{% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
 
 {% if results is not None %}
   {% if results %}
-    <h2 class="h5">Salles disponibles ({{ results|length }})</h2>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <h2 class="section-title mb-0">Salles disponibles ({{ results|length }})</h2>
+      <span class="text-muted small"><i class="bi bi-calendar-event me-1"></i>{{ slot.start|date:"l d F" }} · {{ slot.start|time:"H:i" }} – {{ slot.end|time:"H:i" }} · {{ slot.persons }} pers.</span>
+    </div>
     {% for room in results %}
-    <div class="card mb-2"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="card room-card mb-3">
+      <div class="ic"><i class="bi {{ room.room_type|room_icon }}"></i></div>
       <div>
-        <a class="h6 mb-1 d-block" href="{% url 'rooms:detail' room.pk %}">{{ room.name }}</a>
-        <span class="text-muted small">{{ room.get_room_type_display }} · capacité {{ room.capacity }} pers. · {{ room.equipment.all|join:", "|default:"sans équipement" }}</span>
+        <h3><a class="text-reset text-decoration-none" href="{% url 'rooms:detail' room.pk %}">{{ room.name }}</a></h3>
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+          <span class="type-pill">{{ room.get_room_type_display }}</span>
+          <span class="text-muted small"><i class="bi bi-people me-1"></i>jusqu'à {{ room.capacity }} pers.</span>
+          <span class="text-muted small"><i class="bi bi-hourglass me-1"></i>max {{ room.max_duration_hours }} h</span>
+        </div>
+        <div class="d-flex flex-wrap gap-1">{% for e in room.equipment.all %}<span class="tag">{{ e }}</span>{% empty %}<span class="text-muted small">Sans équipement particulier</span>{% endfor %}</div>
       </div>
-      <div class="text-success fw-semibold">{{ room.hourly_price }} DT / h · {{ room.daily_price }} DT / j</div>
-      {% if not user.is_authenticated or user.is_client %}
-      <a class="btn btn-outline-dark" href="{% url 'reservations:create' %}?room={{ room.pk }}&date={{ request.GET.date }}&start_time={{ request.GET.start_time }}&end_time={{ request.GET.end_time }}&persons={{ request.GET.persons }}">Réserver</a>
-      {% endif %}
-    </div></div>
+      <div class="price">
+        <div><strong class="tabular">{{ room.hourly_price }} DT</strong><span class="text-muted"> / h</span></div>
+        <div class="text-muted small mb-2 tabular">{{ room.daily_price }} DT / journée</div>
+        {% if not user.is_authenticated or user.is_client %}
+        <a class="btn btn-calma" href="{% url 'reservations:create' %}?room={{ room.pk }}&date={{ request.GET.date }}&start_time={{ request.GET.start_time }}&end_time={{ request.GET.end_time }}&persons={{ request.GET.persons }}&reservation_type={{ room.suggested_type }}">Réserver <i class="bi bi-arrow-right ms-1"></i></a>
+        {% endif %}
+      </div>
+    </div>
     {% endfor %}
   {% else %}
-    <div class="alert alert-warning">Aucune salle disponible.</div>
+    <div class="card empty"><i class="bi bi-calendar-x"></i><div class="fw-600 text-body mb-1">Aucune salle disponible.</div>
+      Essayez un autre créneau, une durée plus courte ou un groupe plus petit.</div>
   {% endif %}
+{% else %}
+  <div class="card empty"><i class="bi bi-search"></i>Indiquez la date, le créneau et le nombre de personnes pour voir les salles libres.</div>
 {% endif %}
 {% endblock %}

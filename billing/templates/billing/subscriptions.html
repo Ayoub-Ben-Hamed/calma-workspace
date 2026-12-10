@@ -1,18 +1,21 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load calma_ui %}
+{% block title %}Abonnements · Calma{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Abonnements mensuels</h1>
-<p class="text-muted">{{ price }} DT par mois · −{{ discount }} % sur toutes les réservations pendant la période.</p>
-<form method="post" class="row g-2 align-items-end calma-form mb-4">{% csrf_token %}
-  {% if form.non_field_errors %}<div class="col-12"><div class="alert alert-danger mb-0">{{ form.non_field_errors.0 }}</div></div>{% endif %}
-  <div class="col-md-5"><label class="form-label" for="id_client">Client</label>{{ form.client }}</div>
-  <div class="col-md-4"><label class="form-label" for="id_method">Mode de paiement</label>{{ form.method }}</div>
-  <div class="col-md-3"><button class="btn btn-calma w-100">Encaisser l'abonnement</button></div>
+<div class="page-head"><div><div class="eyebrow">Caisse</div><h1>Abonnements mensuels</h1>
+  <p class="sub"><strong>{{ price|floatformat:2 }} DT</strong> par mois · <strong>−{{ discount }} %</strong> sur toutes les réservations faites pendant la période.</p></div></div>
+<form method="post" class="card p-4 mb-4">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger"><i class="bi bi-x-octagon"></i><div>{{ form.non_field_errors.0 }}</div></div>{% endif %}
+  <div class="row g-3 align-items-end">
+    <div class="col-md-5"><label class="form-label" for="id_client">Client</label>{{ form.client|bs }}</div>
+    <div class="col-md-4"><label class="form-label" for="id_method">Mode de paiement</label>{{ form.method|bs }}</div>
+    <div class="col-md-3"><button class="btn btn-calma w-100 py-2"><i class="bi bi-stars me-1"></i>Encaisser {{ price|floatformat:2 }} DT</button></div>
+  </div>
 </form>
-<table class="table">
-  <thead><tr><th>Client</th><th>Période</th><th>Montant</th><th>État</th></tr></thead>
+<div class="table-card"><table class="table align-middle">
+  <thead><tr><th>Client</th><th>Période</th><th>Mode</th><th class="text-end">Montant</th><th>État</th></tr></thead>
   <tbody>{% for s in subs %}
-    <tr><td>{{ s.client }}</td><td>{{ s.start_date|date:"d/m/Y" }} → {{ s.end_date|date:"d/m/Y" }}</td><td>{{ s.amount }} DT</td>
-      <td>{% if s.start_date <= today and s.end_date >= today %}<span class="badge text-bg-success">Actif</span>{% else %}<span class="badge text-bg-secondary">Inactif</span>{% endif %}</td></tr>
-  {% empty %}<tr><td colspan="4" class="text-muted">Aucun abonnement.</td></tr>{% endfor %}</tbody>
-</table>
+    <tr><td class="fw-600">{{ s.client }}</td><td class="tabular">{{ s.start_date|date:"d/m/Y" }} → {{ s.end_date|date:"d/m/Y" }}</td><td>{{ s.get_method_display }}</td><td class="text-end tabular">{{ s.amount }} DT</td>
+      <td>{% if s.start_date <= today and s.end_date >= today %}<span class="status status-ok">Actif</span>{% else %}<span class="status status-off">Inactif</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5"><div class="empty py-4"><i class="bi bi-stars"></i>Aucun abonnement.</div></td></tr>{% endfor %}</tbody>
+</table></div>
 {% endblock %}

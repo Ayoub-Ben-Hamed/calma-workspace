@@ -13,9 +13,11 @@ class SignUpForm(UserCreationForm):
     role = forms.ChoiceField(
         label="Profil",
         choices=[(r.value, r.label) for r in User.CLIENT_ROLES],
+        widget=forms.RadioSelect,
+        initial=User.Role.STUDENT,
     )
 
-    birth_date = forms.DateField(label="Date de naissance", required=False, widget=forms.DateInput(attrs={"type": "date"}))
+    birth_date = forms.DateField(label="Date de naissance", required=False, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
     parent_name = forms.CharField(label="Nom du parent (élève mineur)", max_length=150, required=False)
     parent_phone = forms.CharField(label="Téléphone du parent (élève mineur)", max_length=20, required=False)
 

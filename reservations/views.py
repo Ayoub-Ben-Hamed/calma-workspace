@@ -31,7 +31,10 @@ def reservation_create(request):
                     validate_booking(client=request.user, **{k: v for k, v in booking.items() if k != "participants"})
                     quote = compute_price(booking["room"], booking["start"], booking["end"], client=request.user)
                     return render(request, "reservations/reservation_confirm.html",
-                                  {"form": form, "booking": booking, "quote": quote})
+                                  {"form": form, "booking": booking, "quote": quote,
+                                   "nature_label": Reservation.Type(booking["reservation_type"]).label,
+                                   "duration_label": _duration_label(booking["end"] - booking["start"])})
+                # Step 2: confirmed by the client – rules are checked again inside a transaction.
                 reservation = create_reservation(client=request.user, **booking)
             except ValidationError as exc:
                 for msg in exc.messages:
@@ -41,7 +44,35 @@ def reservation_create(request):
                 return redirect("reservations:detail", pk=reservation.pk)
     else:
         form = ReservationForm(initial=initial_from_query(request.GET))
-    return render(request, "reservations/reservation_form.html", {"form": form})
+    return render(request, "reservations/reservation_form.html", {"form": form, "rooms_json": _rooms_json()})
+
+
+def _now_left(day):
+    """Position (%) of the current time on the 08:00–22:00 timeline, or None if not today / out of hours."""
+    if day != timezone.localdate():
+        return None
+    now = timezone.localtime()
+    minutes = (now.hour - DAY_START) * 60 + now.minute
+    span = (DAY_END - DAY_START) * 60
+    return round(100 * minutes / span, 2) if 0 <= minutes <= span else None
+
+
+def _duration_label(delta):
+    minutes = int(delta.total_seconds() // 60)
+    return f"{minutes // 60} h {minutes % 60:02d}" if minutes % 60 else f"{minutes // 60} h"
+
+
+def _rooms_json():
+    """Room facts for the live summary of the booking page (rules are enforced server-side anyway)."""
+    from rooms.models import Room
+
+    return [{
+        "id": r.pk, "name": r.name, "type": r.get_room_type_display(), "room_type": r.room_type,
+        "capacity": r.capacity, "max_h": r.max_duration_hours, "buffer": r.buffer_minutes,
+        "hourly": str(r.hourly_price), "daily": str(r.daily_price),
+        "equipment": [e.name for e in r.equipment.all()],
+        "natures": [t for t, kinds in Reservation.COMPATIBLE_ROOMS.items() if r.room_type in kinds],
+    } for r in Room.objects.filter(is_active=True).prefetch_related("equipment")]
 
 
 @client_required
@@ -88,6 +119,7 @@ def planning(request):
         "day": day, "rows": rows, "prev": day - timedelta(days=1), "next": day + timedelta(days=1),
         "hours": range(DAY_START, DAY_END), "count": sum(len(r.reservations) for r in rows),
         "is_today": day == timezone.localdate(),
+        "now_left": _now_left(day),
     })
 
 

@@ -1,11 +1,33 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load calma_ui %}
+{% block title %}Mon profil · Calma{% endblock %}
 {% block content %}
-<h1 class="h3">Mon profil</h1>
-<dl class="row">
-  <dt class="col-sm-3">Nom d'utilisateur</dt><dd class="col-sm-9">{{ user.username }}</dd>
-  <dt class="col-sm-3">Nom</dt><dd class="col-sm-9">{{ user.get_full_name|default:"—" }}</dd>
-  <dt class="col-sm-3">E-mail</dt><dd class="col-sm-9">{{ user.email }}</dd>
-  <dt class="col-sm-3">Téléphone</dt><dd class="col-sm-9">{{ user.phone|default:"—" }}</dd>
-  <dt class="col-sm-3">Profil</dt><dd class="col-sm-9">{{ user.get_role_display }}</dd>
-</dl>
+<div class="page-head"><div class="d-flex align-items-center gap-3"><span class="avatar" style="width:56px;height:56px;font-size:1.1rem">{{ user|initials }}</span>
+  <div><div class="eyebrow">{{ user.get_role_display }}</div><h1>{{ user.get_full_name|default:user.username }}</h1></div></div></div>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card p-4">
+    <h2 class="section-title"><i class="bi bi-person-vcard"></i>Informations</h2>
+    <dl class="dl-grid">
+      <dt>Nom d'utilisateur</dt><dd>@{{ user.username }}</dd>
+      <dt>E-mail</dt><dd>{{ user.email|default:"—" }}</dd>
+      <dt>Téléphone</dt><dd>{{ user.phone|default:"—" }}</dd>
+      <dt>Profil</dt><dd>{{ user.get_role_display }}</dd>
+      {% if user.birth_date %}<dt>Date de naissance</dt><dd>{{ user.birth_date|date:"d/m/Y" }}</dd>{% endif %}
+    </dl>
+  </div></div>
+  {% if user.is_client %}
+  <div class="col-lg-5">
+    {% if user.role == 'pupil' %}
+    <div class="card p-4 mb-3"><h2 class="section-title"><i class="bi bi-shield-check"></i>Autorisation parentale</h2>
+      {% if not user.is_minor %}<span class="status status-ok">Non requise (majeur)</span>
+      {% elif user.parental_authorization_at %}<span class="status status-ok">Validée le {{ user.parental_authorization_at|date:"d/m/Y" }}</span>
+      {% else %}<span class="status status-wait">En attente</span><p class="text-muted small mt-2 mb-0">Passez à l'accueil avec votre parent ({{ user.parent_name|default:"—" }}) pour la faire valider.</p>{% endif %}
+    </div>
+    {% endif %}
+    <div class="card p-4"><h2 class="section-title"><i class="bi bi-stars"></i>Abonnement</h2>
+      {% if subscription %}<span class="status status-ok">Actif jusqu'au {{ subscription.end_date|date:"d/m/Y" }}</span><p class="text-muted small mt-2 mb-0">−20 % sur vos réservations pendant la période.</p>
+      {% else %}<span class="status status-off">Aucun abonnement actif</span><p class="text-muted small mt-2 mb-0">Demandez-le à la caisse : un mois, −20 % sur chaque réservation.</p>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
 {% endblock %}

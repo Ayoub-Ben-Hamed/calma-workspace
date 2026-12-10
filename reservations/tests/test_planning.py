@@ -52,7 +52,7 @@ class TestPlanningPage:
         html = login_as(front_desk).get(PLANNING, {"date": tomorrow().isoformat()}).content.decode()
         for text in ("amel", "Tâche personnelle", "Payée", "À encaisser"):
             assert text in html
-        assert "2 réservation(s)" in html
+        assert "2 réservations" in html
 
     def test_defaults_to_today_and_handles_bad_date(self, login_as, front_desk):
         response = login_as(front_desk).get(PLANNING, {"date": "pas-une-date"})

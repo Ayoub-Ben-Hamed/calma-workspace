@@ -1,0 +1,4 @@
+{% load calma_ui %}<label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="text-muted fw-normal">(facultatif)</span>{% endif %}</label>
+{{ field|bs }}
+{% if field.help_text and not no_help %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+{% for e in field.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ e }}</div>{% endfor %}

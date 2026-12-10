@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Mes réservations · Calma{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Mes réservations</h1>
-  <a class="btn btn-calma" href="{% url 'rooms:search' %}">+ Nouvelle réservation</a>
+<div class="page-head">
+  <div><div class="eyebrow">Espace client</div><h1>Mes réservations</h1><p class="sub">Retrouvez vos créneaux, leur prix et leur statut de paiement.</p></div>
+  <a class="btn btn-calma" href="{% url 'rooms:search' %}"><i class="bi bi-plus-lg me-1"></i>Nouvelle réservation</a>
 </div>
-<h2 class="h5">À venir</h2>
+<h2 class="section-title"><i class="bi bi-calendar-event"></i>À venir <span class="badge text-bg-light border">{{ upcoming|length }}</span></h2>
 {% include "reservations/_table.html" with rows=upcoming empty="Aucune réservation à venir." %}
-<h2 class="h5 mt-4">Passées</h2>
-{% include "reservations/_table.html" with rows=past empty="Aucune réservation passée." %}
+<h2 class="section-title mt-5"><i class="bi bi-clock-history"></i>Passées</h2>
+{% include "reservations/_table.html" with rows=past empty="Aucune réservation passée." past=1 %}
 {% endblock %}

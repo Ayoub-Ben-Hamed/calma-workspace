@@ -15,7 +15,7 @@ class TestNotifications:
         messages = [n.message for n in client_user.notifications.order_by("pk")]
         assert messages[0].startswith("Réservation confirmée : Salle Calme 1")
         assert messages[1].startswith("Réservation annulée")
-        assert messages[-1] == f"Paiement reçu ({p.amount} DT) – reçu {p.receipt_number}."
+        assert messages[-1] == f"Paiement reçu ({p.amount:.2f} DT) – reçu {p.receipt_number}.".replace(".", ",", 1)
 
     def test_unread_counter_in_menu_then_marked_read(self, login_as, client_user, make_reservation):
         make_reservation()

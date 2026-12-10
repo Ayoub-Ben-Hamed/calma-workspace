@@ -11,10 +11,11 @@ class ReservationForm(forms.Form):
     """US8 – booking form: room, nature, slot, number of persons and participants."""
 
     room = forms.ModelChoiceField(label="Salle", queryset=Room.objects.filter(is_active=True))
-    reservation_type = forms.ChoiceField(label="Nature de la réservation", choices=Reservation.Type.choices)
-    date = forms.DateField(label="Date", widget=forms.DateInput(attrs={"type": "date"}))
-    start_time = forms.TimeField(label="Heure de début", widget=forms.TimeInput(attrs={"type": "time"}))
-    end_time = forms.TimeField(label="Heure de fin", widget=forms.TimeInput(attrs={"type": "time"}))
+    reservation_type = forms.ChoiceField(label="Nature de la réservation", choices=Reservation.Type.choices,
+                                         widget=forms.RadioSelect)
+    date = forms.DateField(label="Date", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    start_time = forms.TimeField(label="Heure de début", widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"))
+    end_time = forms.TimeField(label="Heure de fin", widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"))
     persons = forms.IntegerField(label="Nombre de personnes", min_value=1, initial=1)
     participants = forms.CharField(
         label="Participants (groupe)", required=False,

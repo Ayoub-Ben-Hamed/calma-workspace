@@ -1,12 +1,118 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load calma_ui %}
 {% block title %}Réserver · Calma{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-lg-7">
-  <h1 class="h3 mb-3">Réserver une salle</h1>
-  <form method="post" class="card card-body calma-form">{% csrf_token %}
-    {% include "partials/form.html" %}
-    <button class="btn btn-calma">Voir le prix et confirmer</button>
-  </form>
-  <p class="small text-muted mt-2">Révision individuelle et tâche personnelle : 1 personne. Révision en groupe, réunion et formation : 2 personnes ou plus.</p>
-</div></div>
+<div class="page-head"><div><div class="eyebrow">Étape 1 sur 2 · Votre demande</div><h1>Réserver une salle</h1>
+  <p class="sub">Toutes les règles sont vérifiées avant le récapitulatif : rien n'est réservé tant que vous n'avez pas confirmé.</p></div></div>
+
+<form method="post" novalidate>{% csrf_token %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger" role="alert"><i class="bi bi-x-octagon"></i>
+        <div><strong>Réservation refusée</strong>{% if form.non_field_errors|length > 1 %} : {{ form.non_field_errors|length }} règles ne sont pas respectées{% endif %}.
+          <ul class="mt-1">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul></div></div>
+    {% endif %}
+
+    <div class="card p-4 mb-3">
+      <h2 class="section-title"><i class="bi bi-door-open"></i>Salle</h2>
+      {{ form.room|bs }}
+      {% for e in form.room.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="card p-4 mb-3">
+      <h2 class="section-title"><i class="bi bi-ui-checks-grid"></i>Nature de la réservation</h2>
+      <div class="choice-grid" id="natures">
+        {% for opt in form.reservation_type %}
+        <div class="choice" data-nature="{{ opt.data.value }}">{{ opt.tag }}<label for="{{ opt.id_for_label }}">
+          <i class="bi {{ opt.data.value|nature_icon }}"></i><span class="fw-600">{{ opt.choice_label }}</span>
+          <small>{% if opt.data.value == 'individual_revision' or opt.data.value == 'personal_task' %}1 personne{% else %}2 personnes ou plus{% endif %}</small></label></div>
+        {% endfor %}
+      </div>
+      {% for e in form.reservation_type.errors %}<div class="field-error mt-2"><i class="bi bi-exclamation-circle"></i>{{ e }}</div>{% endfor %}
+      <div class="form-text mt-2" id="nature-hint"></div>
+    </div>
+
+    <div class="card p-4 mb-3">
+      <h2 class="section-title"><i class="bi bi-calendar3"></i>Créneau et participants</h2>
+      <div class="row g-3">
+        <div class="col-md-4">{% include "accounts/_field.html" with field=form.date %}</div>
+        <div class="col-6 col-md-4">{% include "accounts/_field.html" with field=form.start_time %}</div>
+        <div class="col-6 col-md-4">{% include "accounts/_field.html" with field=form.end_time %}</div>
+        <div class="col-md-4">{% include "accounts/_field.html" with field=form.persons %}</div>
+        <div class="col-md-8" id="participants-box">{% include "accounts/_field.html" with field=form.participants no_help=1 %}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card p-4 summary">
+      <h2 class="section-title"><i class="bi bi-receipt"></i>Résumé</h2>
+      <div id="sum-empty" class="text-muted small">Choisissez une salle pour voir ses règles et une estimation du prix.</div>
+      <div id="sum" class="d-none">
+        <div class="fw-bold fs-5" id="s-name"></div>
+        <div class="text-muted small mb-3" id="s-type"></div>
+        <div class="row-line"><span>Durée</span><span class="fw-600" id="s-dur">—</span></div>
+        <div class="row-line"><span>Personnes</span><span class="fw-600" id="s-pers">—</span></div>
+        <div class="row-line"><span>Estimation</span><span class="fw-600 tabular" id="s-price">—</span></div>
+        <div class="mt-3 small fw-600 text-muted">Règles de la salle</div>
+        <ul class="rule-list mt-1" id="s-rules"></ul>
+        <div class="d-flex flex-wrap gap-1 mt-2" id="s-equip"></div>
+      </div>
+      <button class="btn btn-calma w-100 py-2 mt-4">Voir le prix et confirmer <i class="bi bi-arrow-right ms-1"></i></button>
+      <div class="form-text text-center mt-2">Le prix exact (remise abonné comprise) s'affiche à l'étape suivante.</div>
+    </div>
+  </div>
+</div>
+</form>
+{{ rooms_json|json_script:"rooms-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const rooms = Object.fromEntries(JSON.parse(document.getElementById('rooms-data').textContent).map(r => [String(r.id), r]));
+  const $ = id => document.getElementById(id);
+  const roomSel = $('id_room'), start = $('id_start_time'), end = $('id_end_time'), persons = $('id_persons');
+  const SOLO = ['individual_revision', 'personal_task'];
+  const minutes = v => { if (!v) return null; const [h, m] = v.split(':').map(Number); return h * 60 + m; };
+  const fmt = n => n.toFixed(2).replace('.', ',') + ' DT';
+  const ok = t => '<li><i class="bi bi-check2-circle"></i>' + t + '</li>';
+  const bad = t => '<li class="text-danger"><i class="bi bi-x-circle text-danger"></i>' + t + '</li>';
+
+  function update() {
+    const r = rooms[roomSel.value];
+    const nature = document.querySelector('input[name=reservation_type]:checked');
+    document.querySelectorAll('#natures .choice').forEach(c => {
+      const off = r && !r.natures.includes(c.dataset.nature);
+      c.classList.toggle('is-disabled', !!off);
+    });
+    $('nature-hint').textContent = r ? `Natures possibles dans une salle « ${r.type} » : ` +
+      r.natures.map(n => document.querySelector(`[data-nature=${n}] .fw-600`).textContent).join(', ') + '.' : '';
+    const group = nature && !SOLO.includes(nature.value);
+    $('participants-box').style.display = group ? '' : 'none';
+    if (nature && SOLO.includes(nature.value) && document.activeElement !== persons) persons.value = 1;
+
+    $('sum-empty').classList.toggle('d-none', !!r); $('sum').classList.toggle('d-none', !r);
+    if (!r) return;
+    $('s-name').textContent = r.name; $('s-type').textContent = `${r.type} · ${r.equipment.length} équipement(s)`;
+    const a = minutes(start.value), b = minutes(end.value), p = Number(persons.value || 0);
+    const dur = (a !== null && b !== null && b > a) ? b - a : null;
+    $('s-dur').textContent = dur ? `${Math.floor(dur / 60)} h ${String(dur % 60).padStart(2, '0')}` : '—';
+    $('s-pers').textContent = p || '—';
+    if (dur) {
+      const hourly = Math.ceil(dur / 60) * Number(r.hourly), daily = Number(r.daily);
+      $('s-price').textContent = fmt(Math.min(hourly, daily)) + (hourly <= daily ? ' (à l’heure)' : ' (journée)');
+    } else { $('s-price').textContent = '—'; }
+    $('s-rules').innerHTML = [
+      (p && p > r.capacity) ? bad(`Capacité ${r.capacity} pers. dépassée`) : ok(`Jusqu’à ${r.capacity} personnes`),
+      (dur && dur > r.max_h * 60) ? bad(`Durée max. ${r.max_h} h dépassée`) : ok(`Durée maximale ${r.max_h} h`),
+      ok(`${r.buffer} min de battement entre deux réservations`),
+      (nature && !r.natures.includes(nature.value)) ? bad('Nature incompatible avec cette salle') : '',
+    ].join('');
+    $('s-equip').innerHTML = r.equipment.map(e => `<span class="tag">${e}</span>`).join('');
+  }
+  [roomSel, start, end, persons].forEach(el => el.addEventListener('input', update));
+  document.querySelectorAll('input[name=reservation_type]').forEach(el => el.addEventListener('change', update));
+  update();
+})();
+</script>
 {% endblock %}

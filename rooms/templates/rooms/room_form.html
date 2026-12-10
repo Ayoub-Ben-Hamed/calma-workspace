@@ -1,10 +1,38 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load calma_ui %}
+{% block title %}{{ title }} · Calma{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-lg-7">
-  <h1 class="h3 mb-3">{{ title }}</h1>
-  <form method="post" class="card card-body calma-form">{% csrf_token %}
-    {% include "partials/form.html" %}
-    <div><button class="btn btn-calma">Enregistrer</button> <a class="btn btn-link" href="{% url 'rooms:list' %}">Annuler</a></div>
-  </form>
-</div></div>
+<a class="small fw-600 d-inline-block mb-3" href="{% url 'rooms:list' %}"><i class="bi bi-arrow-left me-1"></i>Salles</a>
+<div class="page-head"><div><div class="eyebrow">Gestion des salles</div><h1>{{ title }}</h1></div></div>
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger"><i class="bi bi-x-octagon"></i><div>{{ form.non_field_errors.0 }}</div></div>{% endif %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card p-4 mb-4"><h2 class="section-title"><i class="bi bi-door-open"></i>Identité</h2>
+        <div class="row g-3">
+          <div class="col-md-6">{% include "accounts/_field.html" with field=form.name %}</div>
+          <div class="col-md-3">{% include "accounts/_field.html" with field=form.room_type %}</div>
+          <div class="col-md-3">{% include "accounts/_field.html" with field=form.capacity %}</div>
+          <div class="col-12">{% include "accounts/_field.html" with field=form.description %}</div>
+        </div></div>
+      <div class="card p-4"><h2 class="section-title"><i class="bi bi-plug"></i>Équipements</h2>
+        <div class="form-check-inline-list mb-3">{% for opt in form.equipment %}<div class="chip-check">{{ opt.tag }}<label for="{{ opt.id_for_label }}"><i class="bi bi-check2"></i>{{ opt.choice_label }}</label></div>{% endfor %}</div>
+        {% include "accounts/_field.html" with field=form.new_equipment %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card p-4 mb-4"><h2 class="section-title"><i class="bi bi-sliders"></i>Règles de réservation</h2>
+        <div class="row g-3">
+          <div class="col-6">{% include "accounts/_field.html" with field=form.max_duration_hours %}</div>
+          <div class="col-6">{% include "accounts/_field.html" with field=form.buffer_minutes %}</div>
+        </div></div>
+      <div class="card p-4 mb-4"><h2 class="section-title"><i class="bi bi-tag"></i>Tarifs</h2>
+        <div class="row g-3">
+          <div class="col-6">{% include "accounts/_field.html" with field=form.hourly_price %}</div>
+          <div class="col-6">{% include "accounts/_field.html" with field=form.daily_price %}</div>
+        </div></div>
+      <div class="card p-4 mb-4"><div class="form-check form-switch m-0">{{ form.is_active|bs }}<label class="form-check-label fw-600" for="id_is_active">Salle active (proposée à la réservation)</label></div></div>
+      <button class="btn btn-calma w-100 py-2"><i class="bi bi-check2 me-1"></i>Enregistrer</button>
+    </div>
+  </div>
+</form>
 {% endblock %}

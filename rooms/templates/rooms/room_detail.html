@@ -1,14 +1,28 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load calma_ui %}
+{% block title %}{{ room.name }} · Calma{% endblock %}
 {% block content %}
-<h1 class="h3">{{ room.name }} {% if not room.is_active %}<span class="badge text-bg-secondary">Désactivée</span>{% endif %}</h1>
-<p class="text-muted">{{ room.get_room_type_display }} · capacité {{ room.capacity }} pers.</p>
-{% if room.description %}<p>{{ room.description }}</p>{% endif %}
+<div class="page-head">
+  <div class="d-flex gap-3 align-items-center">
+    <div class="room-card p-0" style="display:block"><div class="ic"><i class="bi {{ room.room_type|room_icon }}"></i></div></div>
+    <div><div class="eyebrow">{{ room.get_room_type_display }}</div><h1>{{ room.name }} {% if not room.is_active %}<span class="status status-off align-middle">Désactivée</span>{% endif %}</h1>
+      <p class="sub"><i class="bi bi-people me-1"></i>Capacité {{ room.capacity }} personne{{ room.capacity|pluralize }}</p></div>
+  </div>
+  <div class="d-flex gap-2">
+    {% if user.is_manager %}<a class="btn btn-soft" href="{% url 'rooms:update' room.pk %}"><i class="bi bi-pencil me-1"></i>Modifier</a>{% endif %}
+    {% if room.is_active %}{% if not user.is_authenticated or user.is_client %}<a class="btn btn-calma" href="{% url 'reservations:create' %}?room={{ room.pk }}">Réserver cette salle</a>{% endif %}{% endif %}
+  </div>
+</div>
+{% if room.description %}<p class="lead mb-4">{{ room.description }}</p>{% endif %}
 <div class="row g-3">
-  <div class="col-md-4"><div class="card card-body"><h2 class="h6">Équipements</h2>{{ room.equipment.all|join:", "|default:"—" }}</div></div>
-  <div class="col-md-4"><div class="card card-body"><h2 class="h6">Règles</h2>
-    Durée maximale : <strong>{{ room.max_duration_hours }} h</strong><br>
-    Temps de battement : <strong>{{ room.buffer_minutes }} min</strong></div></div>
-  <div class="col-md-4"><div class="card card-body"><h2 class="h6">Tarifs</h2>
-    <strong>{{ room.hourly_price }} DT</strong> / heure<br><strong>{{ room.daily_price }} DT</strong> / journée</div></div>
+  <div class="col-md-4"><div class="card p-4 h-100"><h2 class="section-title"><i class="bi bi-plug"></i>Équipements</h2>
+    <div class="d-flex flex-wrap gap-1">{% for e in room.equipment.all %}<span class="tag">{{ e }}</span>{% empty %}<span class="text-muted">—</span>{% endfor %}</div></div></div>
+  <div class="col-md-4"><div class="card p-4 h-100"><h2 class="section-title"><i class="bi bi-sliders"></i>Règles</h2>
+    <ul class="rule-list"><li><i class="bi bi-hourglass-split"></i>Durée maximale : <strong>{{ room.max_duration_hours }} h</strong></li>
+      <li><i class="bi bi-arrow-left-right"></i>Temps de battement : <strong>{{ room.buffer_minutes }} min</strong></li>
+      <li><i class="bi bi-people"></i>Capacité : <strong>{{ room.capacity }} pers.</strong></li></ul></div></div>
+  <div class="col-md-4"><div class="card p-4 h-100"><h2 class="section-title"><i class="bi bi-tag"></i>Tarifs</h2>
+    <div class="fs-4 fw-bold tabular">{{ room.hourly_price }} DT <span class="fs-6 text-muted fw-normal">/ heure</span></div>
+    <div class="tabular">{{ room.daily_price }} DT <span class="text-muted">/ journée</span></div>
+    <div class="form-text mt-2">Le tarif le plus avantageux est appliqué automatiquement.</div></div></div>
 </div>
 {% endblock %}

@@ -1,12 +1,15 @@
 {% extends "base.html" %}
+{% block title %}Notifications · Calma{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Notifications</h1>
-<ul class="list-group">
+<div class="page-head"><div><div class="eyebrow">Activité</div><h1>Notifications</h1></div></div>
+<div class="card">
   {% for n in items %}
-  <li class="list-group-item d-flex justify-content-between {% if not n.is_read %}list-group-item-info{% endif %}">
-    <span>{% if n.link %}<a href="{{ n.link }}">{{ n.message }}</a>{% else %}{{ n.message }}{% endif %}</span>
-    <small class="text-muted text-nowrap ms-3">{{ n.created_at|date:"d/m H:i" }}</small>
-  </li>
-  {% empty %}<li class="list-group-item text-muted">Aucune notification.</li>{% endfor %}
-</ul>
+  <div class="d-flex gap-3 align-items-start p-3 {% if not forloop.last %}border-bottom{% endif %}" {% if not n.is_read %}style="background:#f5faf7"{% endif %}>
+    <span class="quick p-0"><span class="ic" style="width:36px;height:36px;font-size:1rem"><i class="bi {% if 'Paiement' in n.message %}bi-receipt{% elif 'annulée' in n.message %}bi-x-circle{% elif 'Abonnement' in n.message %}bi-stars{% else %}bi-calendar-check{% endif %}"></i></span></span>
+    <div class="flex-grow-1">{% if n.link %}<a class="text-reset fw-medium" href="{{ n.link }}">{{ n.message }}</a>{% else %}{{ n.message }}{% endif %}
+      <div class="text-muted small">{{ n.created_at|date:"d/m/Y à H:i" }}</div></div>
+    {% if not n.is_read %}<span class="status status-info">Nouveau</span>{% endif %}
+  </div>
+  {% empty %}<div class="empty"><i class="bi bi-bell-slash"></i>Aucune notification.</div>{% endfor %}
+</div>
 {% endblock %}

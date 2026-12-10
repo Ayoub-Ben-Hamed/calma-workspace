@@ -1,8 +1,7 @@
 {% extends "base.html" %}
+{% block title %}Accès refusé · Calma{% endblock %}
 {% block content %}
-<div class="text-center py-5">
-  <h1 class="display-6">Accès refusé</h1>
-  <p class="lead">Cette page n'est pas disponible pour votre rôle.</p>
-  <a class="btn btn-outline-secondary" href="{% url 'home' %}">Retour à l'accueil</a>
-</div>
+<div class="card empty py-5" style="max-width:560px;margin:2rem auto"><i class="bi bi-shield-lock" style="font-size:3rem"></i>
+  <h1 class="h3 text-body">Accès refusé</h1><p class="mb-4">Cette page n'est pas disponible pour votre rôle.</p>
+  <div><a class="btn btn-calma" href="{% url 'home' %}">Retour à l'accueil</a></div></div>
 {% endblock %}

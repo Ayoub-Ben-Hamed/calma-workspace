@@ -10,12 +10,17 @@ def _when(reservation):
     return f"{reservation.room}, le {start:%d/%m/%Y} de {start:%H:%M} à {end:%H:%M}"
 
 
+def dt(amount):
+    """French money format: 18,00 DT."""
+    return f"{amount:.2f}".replace(".", ",") + " DT"
+
+
 def notify(user, message, link=""):
     return Notification.objects.create(user=user, message=message[:255], link=link)
 
 
 def reservation_confirmed(reservation):
-    notify(reservation.client, f"Réservation confirmée : {_when(reservation)} ({reservation.price} DT).",
+    notify(reservation.client, f"Réservation confirmée : {_when(reservation)} ({dt(reservation.price)}).",
            reverse("reservations:detail", args=[reservation.pk]))
 
 
@@ -26,5 +31,5 @@ def reservation_cancelled(reservation):
 
 def payment_recorded(payment):
     notify(payment.reservation.client,
-           f"Paiement reçu ({payment.amount} DT) – reçu {payment.receipt_number}.",
+           f"Paiement reçu ({dt(payment.amount)}) – reçu {payment.receipt_number}.",
            reverse("billing:receipt", args=[payment.pk]))
