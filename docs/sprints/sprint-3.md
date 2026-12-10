@@ -39,6 +39,7 @@ sur `main` (contre 71 à la fin du sprint 2).
 | Conception sprint 3 : activité « planning », séquence « encaisser », captures | #75 | aucune |
 | Menu du gérant regroupé, correctifs autorisations parentales | #81 | approuvée (medaziz-eloun) |
 | README après le sprint 3 | #82 | approuvée (GHF-git) |
+| Refonte de l'interface : système de design, accueil par rôle, résumé de réservation en direct, écrans du personnel, pages d'erreur | #83 | approuvée (Ayoub-Ben-Hamed) |
 
 Diagrammes : `docs/uml/sprint-3/` (activité du planning, séquence d'encaissement).
 Captures : `docs/screens/sprint-3/` (récapitulatif du prix, caisse, encaissement, reçu, planning)
@@ -65,7 +66,6 @@ et `docs/screens/bonus/`.
 | Tâche | Issue / PR | Pourquoi |
 |---|---|---|
 | Sprint 2 – Revue de code et tests de non-régression | #20 | toujours ouverte : les scénarios de US10 n'ont pas été rejoués formellement |
-| Refonte de l'interface (système de design, accueil par rôle, résumé de réservation en direct) | #83 | ouverte, en revue : 161 tests au vert, CI au vert, aucune règle métier ni migration modifiée ; il manque l'approbation d'un coéquipier (l'auteur ne peut pas approuver sa propre PR) |
 
 US13, US14 et US15 n'ont jamais eu d'issue ni de tâches sur le board : leur avancement n'apparaît
 pas dans le suivi du sprint.
@@ -97,4 +97,3 @@ pas dans le suivi du sprint.
 1. Protéger la branche `main` : au moins une approbation d'un coéquipier avant de merger.
 2. Une user story = une issue avec ses tâches **avant** de commencer, et une PR par user story.
 3. Rejouer les scénarios de non-régression de US10 et fermer #20.
-4. Relire et merger #83 (refonte de l'interface) avant la soutenance.
